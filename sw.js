@@ -1,0 +1,52 @@
+/* ===================================================================
+   sw.js – der "Service Worker": ein kleiner Helfer im Hintergrund,
+   der die App auf dem Handy speichert, damit sie auch ohne Internet
+   startet. Bei jeder Änderung an der App VERSION hochzählen.
+   =================================================================== */
+const VERSION = "miso-v1";
+const DATEIEN = [
+  "./", "index.html", "style.css", "cook.css", "extra.css",
+  "art.js", "recipes.js", "booster.js", "app.js",
+  "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
+];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(DATEIEN)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== "miso-bilder").map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+
+  // Fotos & Schriften: einmal laden, dann vom Handy nehmen
+  if (/wikimedia\.org|fonts\.(googleapis|gstatic)\.com/.test(url.host)) {
+    e.respondWith(
+      caches.open("miso-bilder").then(async (c) => {
+        const hit = await c.match(req);
+        if (hit) return hit;
+        const res = await fetch(req);
+        c.put(req, res.clone());
+        return res;
+      }).catch(() => fetch(req))
+    );
+    return;
+  }
+
+  // App-Dateien: erst Internet (damit Updates ankommen), sonst gespeicherte Version
+  if (url.origin === location.origin) {
+    e.respondWith(
+      fetch(req)
+        .then((res) => { const kopie = res.clone(); caches.open(VERSION).then((c) => c.put(req, kopie)); return res; })
+        .catch(() => caches.match(req).then((hit) => hit || caches.match("index.html")))
+    );
+  }
+});

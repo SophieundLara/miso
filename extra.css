@@ -1,0 +1,144 @@
+/* ===== Booster, einheitliche Kacheln, Tagebuch, Konfetti ===== */
+
+/* ---------- Kopfzeile mit Tagebuch-Symbol ---------- */
+.topbar { display: flex; justify-content: flex-end; padding: 0 16px 10px; }
+.diary-btn {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: var(--ink); background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.diary-btn svg { width: 21px; height: 21px; }
+.diary-btn:active { transform: scale(.94); }
+
+/* ---------- Kacheln auf der Startseite: alle gleich groß ---------- */
+.card .pic { position: relative; flex: none; aspect-ratio: 4 / 3; overflow: hidden; }
+.card .pic img, .card .pic .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card .kicker { font-size: 12px; letter-spacing: 0; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card h3 {
+  flex: none; font-size: 18px; line-height: 1.2; margin: 3px 0 4px;
+  min-height: 2.4em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card .kurz {
+  margin: 0 0 8px; font-size: 12.5px; line-height: 1.4; color: var(--ink-soft);
+  min-height: 4.2em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card .meta { margin-top: auto; }
+.card .stores { margin-top: 8px; }
+.card .badge { background: rgba(255, 255, 255, .7); box-shadow: none; }
+
+/* ---------- Kalorien-Booster (golden, ab und zu schimmernd) ---------- */
+.boost-box { margin-top: 14px; }
+.boost-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: #8a5a00; }
+.boost-title small { font-weight: 500; color: var(--ink-soft); }
+.boosts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.boost-box .boosts { margin-top: 0; }
+.boost {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 12px 0 8px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; color: #6b4300;
+  background: linear-gradient(135deg, #fff3c8, #f7d77a 55%, #eebd4f);
+  box-shadow: inset 0 0 0 1px rgba(176, 120, 10, .35);
+}
+.boost::after { /* Schimmer, der ab und zu drüberläuft */
+  content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .85), transparent);
+  transform: skewX(-20deg);
+  animation: glanz 4.5s ease-in-out infinite;
+}
+.boost:nth-child(2)::after { animation-delay: 1.4s; }
+.boost:nth-child(3)::after { animation-delay: 2.6s; }
+@keyframes glanz { 0%, 70% { left: -60%; } 90%, 100% { left: 130%; } }
+.boost .bi {
+  width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .7); font-size: 13px;
+}
+.boost .bk { font-weight: 500; opacity: .75; font-size: 12px; }
+.boost.on { background: linear-gradient(135deg, #f5c84c, #d99a1c 60%, #c78310); color: #fff; box-shadow: none; }
+.boost.on .bi { background: rgba(255, 255, 255, .3); }
+.boost:active { transform: scale(.96); }
+
+/* goldene, schimmernde Schrift im Kochschritt */
+.gold {
+  font-weight: 700;
+  background: linear-gradient(100deg, #b7790c 0%, #e3a81f 35%, #fff0b3 50%, #e3a81f 65%, #b7790c 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+  animation: goldlauf 4s linear infinite;
+}
+.gold b { background: none !important; padding: 0 !important; color: inherit; -webkit-text-fill-color: transparent; }
+@keyframes goldlauf { 0% { background-position: 100% 0; } 60%, 100% { background-position: -150% 0; } }
+.ktile.done .gold { -webkit-text-fill-color: #b7790c; color: #b7790c; animation: none; }
+
+/* Booster in der Einkaufsliste */
+.gold-item .name { color: #8a5a00; }
+.gold-tag {
+  display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 999px; vertical-align: 1px;
+  font-size: 10.5px; font-weight: 700; color: #6b4300;
+  background: linear-gradient(135deg, #fff3c8, #f2cd66);
+}
+.gold-item input:checked + .bx { background: #d99a1c; }
+
+/* ---------- Kochmodus mit Bild oben ---------- */
+.detail.cook .sheet { background-color: color-mix(in srgb, var(--c) 16%, var(--paper)); }
+.cook-progress { display: flex; align-items: center; gap: 10px; margin: 6px 0 4px; font-size: 13px; font-weight: 600; }
+.cook-progress .bar { background: color-mix(in srgb, var(--c) 18%, transparent); }
+.detail.cook .cook-list { padding: 8px 0 0; }
+
+.kfinish {
+  font-family: var(--sans); text-align: center;
+  background: var(--card); padding: 22px 16px;
+  box-shadow: 0 0 0 2px var(--c);
+}
+.kfinish h3 { font-family: var(--script); font-weight: 400; font-size: 40px; line-height: 1.1; margin: 0 0 4px; color: color-mix(in srgb, var(--c) 85%, var(--ink)); }
+.kfinish p { margin: 0; font-size: 16px; }
+.done-msg { font-size: 16px; }
+
+/* Konfetti liegt über allem, man kann aber weiter tippen */
+.konfetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 60; pointer-events: none; }
+
+/* Timer: empfohlene Zeit */
+.trec { font-variant-numeric: tabular-nums; }
+
+/* ---------- Ernährungstagebuch ---------- */
+.diary-wrap { max-width: 520px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
+.diary-top { display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 16px 4px; }
+.diary-top h2 { margin: 0; font-family: var(--script); font-weight: 400; font-size: 26px; }
+.diary-hint { margin: 2px 16px 10px; font-size: 12.5px; color: var(--ink-soft); }
+.days {
+  flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+  scrollbar-width: none; padding-bottom: 24px;
+}
+.days::-webkit-scrollbar { display: none; }
+.days { position: relative; }
+.day { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; padding: 0 16px; }
+.add input { width: 0; }
+.page {
+  min-height: 62vh; border-radius: 6px 18px 18px 6px; padding: 18px 18px 22px 46px; position: relative;
+  background-color: #fffdf8;
+  background-image:
+    linear-gradient(90deg, transparent 34px, rgba(196, 71, 63, .35) 34px, rgba(196, 71, 63, .35) 35.5px, transparent 35.5px),
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(47, 95, 138, .13) 31px 32px);
+  background-position: 0 0, 0 70px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 10px 28px rgba(34, 29, 26, .1);
+}
+.day-head { height: 64px; }
+.day-head h3 { margin: 0; font-family: var(--script); font-weight: 400; font-size: 30px; line-height: 1.1; }
+.day-head small { font-size: 13px; color: var(--ink-soft); }
+.entries { list-style: none; margin: 6px 0 0; padding: 0; }
+.entries li { display: flex; align-items: baseline; gap: 10px; min-height: 32px; line-height: 32px; font-size: 16px; }
+.entries .zeit { flex: none; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.entries .was { flex: 1; line-height: 1.4; padding: 6px 0; }
+.entries .weg { flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--ink-soft); font-size: 18px; }
+.entries .weg:active { background: rgba(0, 0, 0, .06); }
+.entries .leer { color: var(--ink-soft); font-style: italic; }
+.add { display: flex; gap: 8px; margin-top: 18px; }
+.add input {
+  flex: 1; min-width: 0; height: 48px; padding: 0 16px; border-radius: 999px; border: 0;
+  font: inherit; font-size: 16px; background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.add input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
+.add .btn-cook { flex: none; width: 48px; height: 48px; margin: 0; padding: 0; font-size: 26px; font-weight: 500; background: var(--ink); }

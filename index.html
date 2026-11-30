@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf8f1">
+  <title>MISO</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MISO">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Courgette&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cook.css">
+  <link rel="stylesheet" href="extra.css">
+</head>
+<body>
+  <!-- Filter für Ersatz-Zeichnungen (falls ein Foto mal nicht lädt) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="wob" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="wc" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="8" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="0.6"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <header class="top">
+    <div class="topbar">
+      <a class="diary-btn" href="#tagebuch" aria-label="Ernährungstagebuch öffnen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18"/><path d="M4 7h3M4 12h3M4 17h3"/><path d="M10 8h6M10 12h6"/>
+        </svg>
+      </a>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Länder"></nav>
+    <div class="seg" id="filters" role="group" aria-label="Mahlzeit"></div>
+  </header>
+
+  <main>
+    <section class="list" id="grid" aria-live="polite"></section>
+    <footer class="foot">Alle Mengen für 3 Portionen · Sortiment kann je nach Filiale abweichen<br>Fotos: Wikimedia Commons (freie CC-Lizenzen)</footer>
+  </main>
+
+  <article class="detail" id="detail" hidden></article>
+
+  <!-- Leiste unten mit laufenden Timern -->
+  <div class="tbar" id="tbar" hidden></div>
+
+  <script src="art.js"></script>
+  <script src="recipes.js"></script>
+  <script src="booster.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // App fürs Handy speichern (Service Worker), damit sie auch offline startet
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+  </script>
+</body>
+</html>

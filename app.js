@@ -1,0 +1,697 @@
+/* ===================================================================
+   app.js – die Logik: Reiter, Filter, Karten, Rezeptseite, Portionen,
+   Kalorien-Booster, Kochmodus, Timer, Konfetti, Ernährungstagebuch.
+   Gespeichert wird im "localStorage"
+   (= kleiner Speicher im Browser, bleibt nach Neuladen erhalten).
+   =================================================================== */
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const store = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+};
+const find = (id) => REZEPTE.find((x) => x.id === id);
+const BASIS = 3; // Grundmenge in recipes.js = 3 Portionen
+
+// Filter: mehrere Länder gleichzeitig (leer = alle)
+const saved = store.get("miso-filter2", null);
+const state = { lands: saved?.lands || [], typ: saved?.typ || "alle" };
+const saveFilter = () => store.set("miso-filter2", state);
+
+const badges = (laeden) =>
+  `<span class="stores">${laeden.map((l) => `<span class="badge">${LAEDEN[l]}</span>`).join("")}</span>`;
+
+// Foto – und falls es nicht lädt, springt die Zeichnung ein
+const photo = (r, eager = false) =>
+  BILDER[r.id]
+    ? `<img src="${BILDER[r.id]}" alt="${r.name}" data-id="${r.id}" ${eager ? "" : 'loading="lazy"'} decoding="async">`
+    : MisoArt.draw(r.id, r.art);
+
+document.addEventListener("error", (e) => {
+  const img = e.target;
+  if (img.tagName === "IMG" && img.dataset.id) {
+    const r = find(img.dataset.id);
+    img.outerHTML = MisoArt.draw(r.id, r.art);
+  }
+}, true);
+
+const ICON_BACK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`;
+
+/* =================================================================
+   Mengen umrechnen (für die gewählte Portionenzahl)
+   ================================================================= */
+const Menge = (() => {
+  const FRAC = { "½": 0.5, "¼": 0.25, "¾": 0.75 };
+  // Einzahl ↔ Mehrzahl, damit es "1 Dose" / "2 Dosen" heißt
+  const PAARE = [
+    ["Ei", "Eier"], ["Spiegelei", "Spiegeleier"], ["Zwiebel", "Zwiebeln"], ["Frühlingszwiebel", "Frühlingszwiebeln"],
+    ["Karotte", "Karotten"], ["Limette", "Limetten"], ["Orange", "Orangen"], ["Bio-Orange", "Bio-Orangen"],
+    ["Schalotte", "Schalotten"], ["Avocado", "Avocados"], ["Naanbrot", "Naanbrote"], ["Knoblauchzehe", "Knoblauchzehen"],
+    ["Zehe", "Zehen"], ["Dose", "Dosen"], ["Packung", "Packungen"], ["Kugel", "Kugeln"], ["Rolle", "Rollen"],
+    ["Glas", "Gläser"], ["Tüte", "Tüten"], ["Scheibe", "Scheiben"], ["Toastscheibe", "Toastscheiben"],
+    ["Topf", "Töpfe"], ["Hähnchenbrustfilet", "Hähnchenbrustfilets"], ["Tortilla", "Tortillas"], ["Mulde", "Mulden"],
+    ["ganzer", "ganze"], ["Reblochon", "Reblochons"], ["Baguette", "Baguettes"], ["Burrata", "Burratas"],
+  ];
+  const ZU_MEHR = Object.fromEntries(PAARE), ZU_EINS = Object.fromEntries(PAARE.map(([a, b]) => [b, a]));
+
+  const parse = (s) => {
+    s = s.trim();
+    if (FRAC[s] !== undefined) return FRAC[s];
+    const m = s.match(/^(\d+(?:,\d+)?)\s*([½¼¾])?/);
+    return m ? parseFloat(m[1].replace(",", ".")) + (m[2] ? FRAC[m[2]] : 0) : NaN;
+  };
+  const fmt = (v) => {
+    const ganz = Math.floor(v), rest = Math.round((v - ganz) * 100) / 100;
+    if (rest === 0) return String(ganz);
+    if (rest === 0.5) return (ganz || "") + "½";
+    if (rest === 0.25) return (ganz || "") + "¼";
+    if (rest === 0.75) return (ganz || "") + "¾";
+    return String(Math.round(v * 10) / 10).replace(".", ",");
+  };
+  // sinnvoll runden: Gramm auf 5er/10er, Eier ganz, sonst halbe Stücke
+  const runden = (v, danach) => {
+    const t = danach.trim();
+    if (/^(g|ml)\b/.test(t)) return v >= 100 ? Math.round(v / 10) * 10 : v >= 20 ? Math.round(v / 5) * 5 : Math.max(1, Math.round(v));
+    if (/^(kg|l)\b/.test(t)) return Math.max(0.1, Math.round(v * 10) / 10);
+    if (/^(cm)\b/.test(t)) return Math.max(1, Math.round(v));
+    if (/^(frische )?(Eier|Ei|Eigelb|Spiegelei|Spiegeleier)\b/.test(t)) return Math.max(1, Math.round(v));
+    return Math.max(0.5, Math.round(v * 2) / 2);
+  };
+  // Einzahl/Mehrzahl in den nächsten Wörtern anpassen
+  const zahlwort = (text, n) =>
+    text.replace(/^(\s*)((?:\S+\s+){0,2}\S+)/, (all, sp, words) =>
+      sp + words.split(/(\s+)/).map((w) => {
+        const core = w.replace(/[(),.]/g, "");
+        const neu = n > 1 ? ZU_MEHR[core] : ZU_EINS[core];
+        return neu ? w.replace(core, neu) : w;
+      }).join(""));
+
+  // Alle Zahlen in einem Text umrechnen (nicht: Temperaturen)
+  function text(s, f) {
+    if (f === 1) return s;
+    return s.replace(/(\d+(?:,\d+)?\s?[½¼¾]?|[½¼¾])([^\d½¼¾]*)/g, (all, num, danach) => {
+      if (/^\s*°/.test(danach)) return all;
+      const v = parse(num);
+      if (isNaN(v)) return all;
+      const n = runden(v * f, danach);
+      const gross = danach.match(/^(\s*)(kg|l)\b/);
+      if (gross && n < 1) {
+        const klein = Math.round((v * f * 1000) / 10) * 10;
+        return klein + " " + (gross[2] === "kg" ? "g" : "ml") + danach.slice(gross[0].length);
+      }
+      return fmt(n) + (num.endsWith(" ") ? " " : "") + zahlwort(danach, n);
+    });
+  }
+
+  // Eine Zutat: Menge + Name, beides passend
+  function zutat(menge, name, f, fest) {
+    const ab = (s) => s.replace(/\bEL\b/, "Esslöffel").replace(/\bTL\b/, "Teelöffel");
+    if (fest || f === 1) return { menge: ab(menge), name };
+    const m = ab(text(menge, f));
+    const nurZahl = /^\s*[\d½¼¾,]+\s*$/.test(menge);
+    return { menge: m, name: nurZahl ? zahlwort(name, parse(m)) : name };
+  }
+
+  // Kochschritt: **x** wird umgerechnet, __x__ bleibt
+  const schritt = (s, f) =>
+    s.replace(/\*\*(.+?)\*\*/g, (_, x) => `<b>${text(x, f)}</b>`).replace(/__(.+?)__/g, "<b>$1</b>");
+
+  return { text, zutat, schritt };
+})();
+
+const portionen = (id) => store.get("miso-port-" + id, BASIS);
+
+/* =================================================================
+   Kalorien-Booster
+   ================================================================= */
+const Boost = {
+  liste: (id) => (BOOSTER[id] || []).map(([s, name, kcal, satz, bereich, menge, zutat], i) => ({ i, s, name, kcal, satz, bereich, menge, zutat })),
+  an: (id) => new Set(store.get("miso-boost-" + id, [])),
+  umschalten(id, i) {
+    const an = Boost.an(id);
+    an.has(i) ? an.delete(i) : an.add(i);
+    store.set("miso-boost-" + id, [...an]);
+    return an;
+  },
+  kcal: (r) => r.kcal + Boost.liste(r.id).filter((b) => Boost.an(r.id).has(b.i)).reduce((a, b) => a + b.kcal, 0),
+  knopf: (b, aktiv) =>
+    `<button class="boost ${aktiv ? "on" : ""}" data-boost="${b.i}" aria-pressed="${aktiv}">
+      <span class="bi">${aktiv ? "✓" : "+"}</span>${b.name}<span class="bk">+${b.kcal} kcal</span></button>`,
+};
+
+/* =================================================================
+   Startseite: Länder (Mehrfachauswahl), Mahlzeit, Karten
+   ================================================================= */
+function renderTabs() {
+  $("#tabs").innerHTML = Object.entries(LAENDER)
+    .map(([k, v]) =>
+      `<button class="tab" style="--c:${v.farbe}" aria-pressed="${state.lands.includes(k)}" data-land="${k}">${v.name}</button>`)
+    .join("");
+  const typen = [["alle", "Alles"], ...Object.entries(TYPEN)];
+  $("#filters").innerHTML = typen
+    .map(([k, name]) => `<button aria-pressed="${state.typ === k}" data-typ="${k}">${name}</button>`)
+    .join("");
+}
+
+$("#tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-land]");
+  if (!b) return;
+  const k = b.dataset.land;
+  state.lands = state.lands.includes(k) ? state.lands.filter((x) => x !== k) : [...state.lands, k];
+  saveFilter(); renderTabs(); renderGrid();
+});
+// Am Computer: Mausrad scrollt die Reiter seitlich
+$("#tabs").addEventListener("wheel", (e) => {
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $("#tabs").scrollLeft += e.deltaY; e.preventDefault(); }
+}, { passive: false });
+
+$("#filters").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-typ]");
+  if (!b) return;
+  state.typ = b.dataset.typ;
+  saveFilter(); renderTabs(); renderGrid();
+});
+
+// Bunte Mischung: jeden Tag neu gemischt, nie zwei gleiche Küchen hintereinander
+function mischen(list) {
+  let seed = [...new Date().toDateString()].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const gruppen = {};
+  list.forEach((r) => (gruppen[r.land] ||= []).push(r));
+  const reihen = shuffle(Object.values(gruppen).map(shuffle));
+  const out = [];
+  while (reihen.some((g) => g.length)) reihen.forEach((g) => g.length && out.push(g.shift()));
+  return out;
+}
+
+function renderGrid() {
+  const list = mischen(REZEPTE.filter(
+    (r) => (!state.lands.length || state.lands.includes(r.land)) && (state.typ === "alle" || r.typ === state.typ)
+  ));
+  $("#grid").innerHTML = list.length
+    ? list.map((r) => {
+        const l = LAENDER[r.land];
+        return `<a class="card" href="#r/${r.id}" style="--c:${l.farbe}">
+          <div class="pic">${photo(r)}</div>
+          <div class="body">
+            <div class="kicker">${l.name} · ${TYPEN[r.typ]}</div>
+            <h3>${r.name}</h3>
+            <p class="kurz">${r.kurz}</p>
+            <div class="meta"><span>⏱ ${r.zeit} Min.</span><span>🔥 ${r.kcal} kcal</span></div>
+            ${badges(r.laeden)}
+          </div>
+        </a>`;
+      }).join("")
+    : `<p class="empty">Hier ist noch nichts – probier einen anderen Filter.</p>`;
+}
+
+/* =================================================================
+   Rezeptseite mit Portionen, Boostern und Einkaufsliste
+   ================================================================= */
+function renderDetail(r, d) {
+  const l = LAENDER[r.land];
+  d.style.setProperty("--c", l.farbe);
+  const boosts = Boost.liste(r.id);
+
+  d.innerHTML = `<div class="sheet-wrap">
+    <a class="icon-btn" href="#" aria-label="Zurück" style="left:max(14px, calc(50% - 246px))">${ICON_BACK}</a>
+    <div class="hero-pic">${photo(r, true)}</div>
+    <div class="sheet">
+      <div class="kicker">${l.name} · ${TYPEN[r.typ]}</div>
+      <h2>${r.name}</h2>
+      <p class="desc">${r.kurz}</p>
+      <div class="stats">
+        <div class="stat"><b>${r.zeit} Min.</b><small>${r.aktiv < r.zeit ? `davon ${r.aktiv} aktiv` : "Zeit"}</small></div>
+        <div class="stat"><b id="kcal"></b><small>kcal pro Portion</small></div>
+        <div class="stat stepper">
+          <div class="step-row">
+            <button data-p="-1" aria-label="Eine Portion weniger">−</button>
+            <b id="pcount"></b>
+            <button data-p="1" aria-label="Eine Portion mehr">+</button>
+          </div>
+          <small>Portionen</small>
+        </div>
+      </div>
+      ${r.vorher ? `<div class="callout"><b>Vorher wissen:</b> ${r.vorher}</div>` : ""}
+
+      ${boosts.length ? `<div class="boost-box"><div class="boost-title">✨ Kalorien-Booster <small>optional</small></div>
+        <div class="boosts" id="boosts"></div></div>` : ""}
+
+      <section class="box">
+        <div class="box-head"><h3>Einkaufsliste</h3>${badges(r.laeden)}</div>
+        <div class="progress"><div class="bar"><i id="bar"></i></div><span id="count"></span></div>
+        <div id="shoplist"></div>
+        <div class="done-msg" id="done">Alles im Korb – ab nach Hause!</div>
+        ${Object.keys(r.neu).length ? `<p class="tip"><span class="star">✦</span> neue Zutat – kurz erklärt</p>` : ""}
+      </section>
+
+      <p class="gear-line"><b>Du brauchst:</b> ${r.ger.join(" · ")}</p>
+      <a class="btn btn-cook" href="#k/${r.id}">Jetzt kochen <span aria-hidden="true">→</span></a>
+    </div>
+  </div>`;
+
+  const key = "miso-shop-" + r.id;
+
+  const drawList = () => {
+    const p = portionen(r.id), f = p / BASIS, an = Boost.an(r.id);
+    $("#pcount", d).textContent = p;
+    $("#kcal", d).textContent = Boost.kcal(r);
+    if (boosts.length) $("#boosts", d).innerHTML = boosts.map((b) => Boost.knopf(b, an.has(b.i))).join("");
+
+    const groups = {};
+    r.z.forEach(([g, menge, name, fest], i) => (groups[g] ||= []).push({ ...Menge.zutat(menge, name, f, fest), orig: name, k: String(i) }));
+    boosts.filter((b) => an.has(b.i)).forEach((b) =>
+      (groups[b.bereich] ||= []).push({ ...Menge.zutat(b.menge, b.zutat, f), orig: "", k: "b" + b.i, gold: true }));
+
+    const item = ({ menge, name, orig, k, gold }) => {
+      const info = r.neu[orig];
+      return `<label class="check ${gold ? "gold-item" : ""}">
+        <input type="checkbox" data-k="${k}"><span class="bx"></span>
+        <span class="txt"><span class="name"><span class="amt">${menge}</span> ${name}${info ? ' <span class="star" title="Neu für dich">✦</span>' : ""}${gold ? ' <span class="gold-tag">Booster</span>' : ""}</span>
+        ${info ? `<span class="note">${info}</span>` : ""}</span></label>`;
+    };
+    $("#shoplist", d).innerHTML = Object.keys(BEREICHE).filter((g) => groups[g])
+      .map((g) => `<div class="group"><h4>${BEREICHE[g]}</h4>${groups[g].map(item).join("")}</div>`).join("");
+    const got = new Set(store.get(key, []).map(String));
+    d.querySelectorAll("#shoplist input").forEach((cb) => (cb.checked = got.has(cb.dataset.k)));
+    update(false);
+  };
+
+  let warFertig = false;
+  const update = (feiern) => {
+    const alle = [...d.querySelectorAll("#shoplist input")];
+    const got = alle.filter((cb) => cb.checked).map((cb) => cb.dataset.k);
+    store.set(key, got);
+    const fertig = got.length === alle.length;
+    $("#bar", d).style.width = (got.length / alle.length) * 100 + "%";
+    $("#count", d).textContent = `${got.length} von ${alle.length} im Korb`;
+    $("#done", d).classList.toggle("show", fertig);
+    if (feiern && fertig && !warFertig) Konfetti.regnen();
+    warFertig = fertig;
+  };
+
+  d.addEventListener("change", (e) => { if (e.target.closest("#shoplist")) update(true); });
+  d.addEventListener("click", (e) => {
+    const p = e.target.closest("[data-p]");
+    if (p) {
+      store.set("miso-port-" + r.id, Math.min(12, Math.max(1, portionen(r.id) + +p.dataset.p)));
+      return drawList();
+    }
+    const b = e.target.closest("[data-boost]");
+    if (b) { Boost.umschalten(r.id, +b.dataset.boost); drawList(); }
+  });
+  drawList();
+}
+
+/* =================================================================
+   Kochmodus: Bild oben, Schritte als Kacheln, ganze Kachel = erledigt
+   ================================================================= */
+function renderCook(r, d) {
+  const l = LAENDER[r.land];
+  d.style.setProperty("--c", l.farbe);
+  const key = "miso-cook-" + r.id;
+  const done = new Set(store.get(key, []).filter((k) => /^\d+$/.test(k)));
+  const p = portionen(r.id), f = p / BASIS;
+  const boosts = Boost.liste(r.id);
+
+  // Schritt-Text inkl. eingeschalteter Booster (in Gold)
+  const stepText = (i) => {
+    const an = Boost.an(r.id);
+    const extra = boosts.filter((b) => b.s === i && an.has(b.i)).map((b) => ` <span class="gold">${Menge.schritt(b.satz, f)}</span>`).join("");
+    return Menge.schritt(r.s[i][0], f) + extra;
+  };
+  const stepBoosts = (i) => {
+    const an = Boost.an(r.id), hier = boosts.filter((b) => b.s === i);
+    return hier.length ? `<div class="boosts">${hier.map((b) => Boost.knopf(b, an.has(b.i))).join("")}</div>` : "";
+  };
+
+  d.innerHTML = `<div class="sheet-wrap">
+    <a class="icon-btn" href="#r/${r.id}" aria-label="Zurück zum Rezept" style="left:max(14px, calc(50% - 246px))">${ICON_BACK}</a>
+    <div class="hero-pic">${photo(r, true)}</div>
+    <div class="sheet">
+      <div class="kicker">${l.name} · ${TYPEN[r.typ]}</div>
+      <h2>${r.name}</h2>
+      <p class="desc">${r.kurz}</p>
+      <div class="cook-progress"><div class="bar"><i id="kbar"></i></div><span id="kcount"></span></div>
+      <div class="cook-list">
+        ${r.vorher ? `<div class="callout"><b>Vorher wissen:</b> ${r.vorher}</div>` : ""}
+        ${r.s.map(([, min], i) => `<div class="ktile" data-k="${i}" role="button" tabindex="0">
+            <div class="khead"><span class="knum">${i + 1}</span><span class="klabel">Schritt ${i + 1} von ${r.s.length}</span></div>
+            <p class="ktext">${stepText(i)}</p>
+            ${stepBoosts(i)}
+            ${min ? Timers.html(`${r.id}:${i}`, min, `${r.name} · Schritt ${i + 1}`) : ""}
+          </div>`).join("")}
+        <div class="kfinish" id="kfinish"><h3>Geschafft!</h3><p>Du hast ${r.name} gekocht. Guten Appetit!</p></div>
+        ${r.tipp ? `<p class="tip"><b>Tipp:</b> ${r.tipp}</p>` : ""}
+        <button class="btn btn-ghost" id="kreset">Alle Schritte zurücksetzen</button>
+        <p class="wake" id="wake"></p>
+      </div>
+    </div>
+  </div>`;
+
+  const all = [...d.querySelectorAll(".ktile")];
+  const update = () => {
+    let current = null;
+    all.forEach((t) => {
+      const isDone = done.has(t.dataset.k);
+      t.classList.toggle("done", isDone);
+      t.setAttribute("aria-pressed", isDone);
+      t.classList.remove("current");
+      if (!isDone && !current) current = t;
+    });
+    if (current) current.classList.add("current");
+    $("#kcount", d).textContent = `${done.size} von ${all.length} Schritten`;
+    $("#kbar", d).style.width = (done.size / all.length) * 100 + "%";
+    $("#kfinish", d).classList.toggle("show", done.size === all.length);
+    store.set(key, [...done]);
+  };
+
+  const toggle = (tile) => {
+    const k = tile.dataset.k;
+    done.has(k) ? done.delete(k) : done.add(k);
+    update();
+    if (done.size === all.length) {
+      Konfetti.regnen();
+      setTimeout(() => $("#kfinish", d).scrollIntoView({ behavior: "smooth", block: "nearest" }), 100);
+    }
+  };
+
+  d.addEventListener("click", (e) => {
+    if (e.target.closest(".timer")) return Timers.click(e);
+    const b = e.target.closest("[data-boost]");
+    if (b) {
+      Boost.umschalten(r.id, +b.dataset.boost);
+      const tile = b.closest(".ktile"), i = +tile.dataset.k;
+      $(".ktext", tile).innerHTML = stepText(i);
+      $(".boosts", tile).outerHTML = stepBoosts(i);
+      return;
+    }
+    const tile = e.target.closest(".ktile");
+    if (tile) toggle(tile);
+  });
+  d.addEventListener("keydown", (e) => {
+    const tile = e.target.closest(".ktile");
+    if (tile && (e.key === "Enter" || e.key === " ") && !e.target.closest(".timer, .boost")) { e.preventDefault(); toggle(tile); }
+  });
+  $("#kreset", d).onclick = () => { done.clear(); update(); d.scrollTo({ top: 0, behavior: "smooth" }); };
+
+  update();
+  Timers.paint();
+  keepAwake(true).then((ok) => ($("#wake", d).textContent = ok ? "☀️ Der Bildschirm bleibt an, solange du kochst." : ""));
+}
+
+/* =================================================================
+   Timer: starten, pausieren, ±, zurücksetzen, Alarm.
+   Die empfohlene Zeit läuft im Hintergrund mit.
+   ================================================================= */
+const Timers = (() => {
+  // key -> { label, orig, dur, acc (gelaufene Sek.), run (Startzeit oder null), ring }
+  const all = {};
+  let audio = null;
+
+  const fmt = (s) => {
+    s = Math.max(0, Math.ceil(s));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(sec).padStart(2, "0");
+  };
+  const get = (key, min, label) => {
+    const s = Math.round(min * 60);
+    return (all[key] ||= { label, orig: s, dur: s, acc: 0, run: null, ring: false });
+  };
+  const elapsed = (t) => t.acc + (t.run ? (Date.now() - t.run) / 1000 : 0);
+  const remaining = (t) => t.dur - elapsed(t);
+  const step = (t) => (t.orig >= 300 ? 60 : 30); // ±1 Minute, bei kurzen Timern ±30 Sekunden
+  const stepLabel = (t) => (step(t) === 60 ? "1 Minute" : "30 Sekunden");
+  const aktiv = (t) => t.run || t.ring || t.acc > 0 || t.dur !== t.orig;
+
+  function html(key, min, label) {
+    const t = get(key, min, label);
+    return `<div class="timer" data-timer="${key}">
+      <div class="trow">
+        <button class="tbtn" data-act="minus" aria-label="${stepLabel(t)} weniger">−</button>
+        <button class="tmain" data-act="toggle"><span class="tico"></span><span class="tt">${fmt(remaining(t))}</span></button>
+        <button class="tbtn" data-act="plus" aria-label="${stepLabel(t)} mehr">+</button>
+        <button class="tbtn treset" data-act="reset" aria-label="Timer zurücksetzen">↺</button>
+      </div>
+      <div class="trec"></div>
+    </div>`;
+  }
+
+  function click(e) {
+    const btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    const t = all[btn.closest("[data-timer]").dataset.timer];
+    unlockAudio();
+    const act = btn.dataset.act;
+    if (act === "toggle") {
+      if (t.ring) { t.ring = false; t.acc = 0; t.run = null; t.dur = t.orig; }
+      else if (t.run) { t.acc = elapsed(t); t.run = null; }
+      else { if (remaining(t) <= 0) { t.acc = 0; } t.run = Date.now(); }
+    } else if (act === "plus" || act === "minus") {
+      const d = (act === "plus" ? 1 : -1) * step(t);
+      t.dur = Math.max(Math.ceil(elapsed(t)) + 1, step(t), t.dur + d);
+      t.ring = false;
+    } else if (act === "reset") {
+      t.ring = false; t.run = null; t.acc = 0; t.dur = t.orig;
+    }
+    paint();
+  }
+
+  function tick() {
+    let ringing = false;
+    for (const t of Object.values(all)) {
+      if (t.run && remaining(t) <= 0) {
+        t.acc = t.dur; t.run = null; t.ring = true;
+        if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
+      }
+      if (t.ring) ringing = true;
+    }
+    if (ringing && Date.now() % 1600 < 260) beep();
+    paint();
+  }
+
+  function paint() {
+    document.querySelectorAll("[data-timer]").forEach((el) => {
+      const t = all[el.dataset.timer];
+      if (!t) return;
+      const running = !!t.run, paused = !t.run && !t.ring && t.acc > 0, changed = t.dur !== t.orig;
+      el.classList.toggle("running", running);
+      el.classList.toggle("paused", paused);
+      el.classList.toggle("ring", t.ring);
+      el.classList.toggle("changed", changed);
+      $(".tt", el).textContent = t.ring ? "Fertig! Stopp" : fmt(remaining(t));
+      $(".tico", el).textContent = t.ring ? "⏰" : running ? "❚❚" : "▶";
+      if (changed) {
+        const rest = t.orig - elapsed(t);
+        $(".trec", el).textContent = rest > 0
+          ? `Empfohlene Zeit: noch ${fmt(rest)}` : "Die empfohlene Zeit ist schon um";
+      }
+    });
+    const active = Object.entries(all).filter(([, t]) => aktiv(t));
+    const bar = $("#tbar");
+    bar.hidden = !active.length;
+    bar.innerHTML = active.map(([key, t]) =>
+      `<button class="tchip ${t.ring ? "ring" : ""} ${t.run ? "" : "is-paused"}" data-goto="${key}">
+        <span>${t.ring ? "⏰" : t.run ? "⏱" : "❚❚"}</span><b>${t.ring ? "Fertig!" : fmt(remaining(t))}</b><small>${t.label}</small></button>`).join("");
+  }
+
+  $("#tbar").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-goto]");
+    if (!b) return;
+    const el = document.querySelector(`[data-timer="${b.dataset.goto}"]`);
+    if (el) el.closest(".ktile").scrollIntoView({ behavior: "smooth", block: "center" });
+    else location.hash = "#k/" + b.dataset.goto.split(":")[0];
+  });
+
+  function unlockAudio() {
+    if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch {} }
+    if (audio && audio.state === "suspended") audio.resume();
+  }
+  function beep() {
+    if (!audio) return;
+    [0, 0.18, 0.36].forEach((off) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = 880; o.type = "sine";
+      g.gain.setValueAtTime(0.0001, audio.currentTime + off);
+      g.gain.exponentialRampToValueAtTime(0.35, audio.currentTime + off + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + off + 0.14);
+      o.connect(g).connect(audio.destination);
+      o.start(audio.currentTime + off); o.stop(audio.currentTime + off + 0.15);
+    });
+  }
+
+  setInterval(tick, 250);
+  return { html, click, paint };
+})();
+
+/* =================================================================
+   Konfetti über den ganzen Bildschirm (man kann trotzdem weiter tippen)
+   ================================================================= */
+const Konfetti = {
+  regnen() {
+    $(".konfetti")?.remove();
+    const cv = document.createElement("canvas");
+    cv.className = "konfetti";
+    document.body.append(cv);
+    const ctx = cv.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const W = (cv.width = innerWidth * dpr), H = (cv.height = innerHeight * dpr);
+    const farben = ["#c4473f", "#2f5f8a", "#d98a1f", "#c25b7a", "#4f8a4a", "#6a5aa8", "#f2c94c"];
+    const teile = Array.from({ length: 170 }, () => ({
+      x: Math.random() * W, y: -Math.random() * H * 0.7,
+      w: (6 + Math.random() * 7) * dpr, h: (8 + Math.random() * 9) * dpr,
+      vx: (Math.random() - 0.5) * 2.5 * dpr, vy: (2.5 + Math.random() * 3.5) * dpr,
+      r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+      c: farben[Math.floor(Math.random() * farben.length)],
+    }));
+    const start = performance.now();
+    (function frame(t) {
+      if (!cv.isConnected) return;
+      ctx.clearRect(0, 0, W, H);
+      teile.forEach((p) => {
+        p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vy += 0.025 * dpr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2)));
+        ctx.restore();
+      });
+      if (t - start < 6000 && teile.some((p) => p.y < H + 40)) requestAnimationFrame(frame);
+      else cv.remove();
+    })(start);
+  },
+};
+
+/* =================================================================
+   Ernährungstagebuch: heute eintragen, nach links wischen = frühere Tage
+   ================================================================= */
+const tagKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+function renderDiary(d) {
+  d.style.setProperty("--c", "var(--ink)");
+  const heute = new Date();
+  const daten = () => store.get("miso-diary", {});
+
+  // Tage: mindestens die letzte Woche, sonst ab dem ersten Eintrag
+  const keys = Object.keys(daten()).sort();
+  const start = new Date(heute); start.setDate(start.getDate() - 6);
+  if (keys.length && keys[0] < tagKey(start)) { const [y, m, t] = keys[0].split("-"); start.setFullYear(+y, +m - 1, +t); }
+  const tage = [];
+  for (const x = new Date(start); tagKey(x) <= tagKey(heute); x.setDate(x.getDate() + 1)) tage.push(new Date(x));
+
+  const titel = (t) => {
+    const diff = Math.round((new Date(tagKey(heute)) - new Date(tagKey(t))) / 864e5);
+    const datum = t.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+    return diff === 0 ? ["Heute", datum] : diff === 1 ? ["Gestern", datum] : [datum.split(",")[0], datum.split(", ")[1]];
+  };
+
+  const eintraege = (k) => {
+    const liste = daten()[k] || [];
+    return liste.length
+      ? liste.map((e, i) => `<li><span class="zeit">${e.t}</span><span class="was">${e.text}</span>
+          <button class="weg" data-del="${k}|${i}" aria-label="Eintrag löschen">×</button></li>`).join("")
+      : `<li class="leer">${k === tagKey(heute) ? "Noch nichts eingetragen." : "An diesem Tag hast du nichts eingetragen."}</li>`;
+  };
+
+  d.innerHTML = `<div class="diary-wrap">
+    <header class="diary-top">
+      <a class="icon-btn small" href="#" aria-label="Zurück">${ICON_BACK}</a>
+      <h2>Mein Essens-Tagebuch</h2>
+    </header>
+    <p class="diary-hint">← Wische nach links für die vorherigen Tage</p>
+    <div class="days" id="days">
+      ${tage.map((t) => {
+        const k = tagKey(t), [gross, klein] = titel(t), istHeute = k === tagKey(heute);
+        return `<section class="day" data-day="${k}">
+          <div class="page">
+            <div class="day-head"><h3>${gross}</h3><small>${klein}</small></div>
+            <ul class="entries" id="e-${k}">${eintraege(k)}</ul>
+            ${istHeute ? `<form class="add" id="add">
+              <input id="was" type="text" placeholder="Was isst du gerade?" autocomplete="off" enterkeyhint="done">
+              <button class="btn btn-cook add-btn" type="submit" aria-label="Eintragen">+</button>
+            </form>` : ""}
+          </div>
+        </section>`;
+      }).join("")}
+    </div>
+  </div>`;
+
+  const days = $("#days", d);
+  const zuHeute = () => (days.scrollLeft = days.lastElementChild.offsetLeft - days.offsetLeft);
+  zuHeute();
+  setTimeout(zuHeute, 60);
+  setTimeout(zuHeute, 400);
+
+  $("#add", d).addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = $("#was", d), text = input.value.trim();
+    if (!text) return input.focus();
+    const alle = daten(), k = tagKey(new Date()), jetzt = new Date();
+    (alle[k] ||= []).push({ t: jetzt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }), text: text.replace(/</g, "&lt;") });
+    store.set("miso-diary", alle);
+    $("#e-" + k, d).innerHTML = eintraege(k);
+    input.value = "";
+  });
+  d.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-del]");
+    if (!b) return;
+    const [k, i] = b.dataset.del.split("|"), alle = daten();
+    alle[k].splice(+i, 1);
+    if (!alle[k].length) delete alle[k];
+    store.set("miso-diary", alle);
+    $("#e-" + k, d).innerHTML = eintraege(k);
+  });
+}
+
+/* Bildschirm wach halten ("Wake Lock") */
+let wakeLock = null;
+async function keepAwake(on) {
+  try {
+    if (on && "wakeLock" in navigator) { wakeLock = await navigator.wakeLock.request("screen"); return true; }
+    if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch {}
+  return false;
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && location.hash.startsWith("#k/")) keepAwake(true);
+});
+
+/* =================================================================
+   Seitenwechsel über die Adresse:
+   #r/id = Rezept, #k/id = Kochmodus, #tagebuch = Tagebuch
+   ================================================================= */
+let scrollPos = 0;
+function route() {
+  $(".konfetti")?.remove();
+  const m = location.hash.match(/^#([rk])\/(.+)$/);
+  const r = m && find(m[2]);
+  const diary = location.hash === "#tagebuch";
+  const d = $("#detail");
+  if (r || diary) {
+    if (d.hidden) scrollPos = window.scrollY;
+    // altes Element ersetzen, damit keine doppelten Event-Listener entstehen
+    const fresh = d.cloneNode(false);
+    d.replaceWith(fresh);
+    fresh.className = "detail" + (diary ? " diary" : m[1] === "k" ? " cook" : "");
+    if (diary) renderDiary(fresh);
+    else (m[1] === "k" ? renderCook : renderDetail)(r, fresh);
+    fresh.hidden = false;
+    fresh.scrollTop = 0;
+    document.body.style.overflow = "hidden";
+    if (diary || m[1] !== "k") keepAwake(false);
+  } else {
+    d.hidden = true;
+    document.body.style.overflow = "";
+    window.scrollTo(0, scrollPos);
+    keepAwake(false);
+  }
+}
+window.addEventListener("hashchange", route);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || e.target.closest("input")) return;
+  const m = location.hash.match(/^#k\/(.+)$/);
+  location.hash = m ? "#r/" + m[1] : "";
+});
+
+renderTabs();
+renderGrid();
+route();

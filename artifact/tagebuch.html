@@ -61,7 +61,10 @@
     display: grid; place-items: center; font-size: 19px;
     background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line);
   }
-  .send { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
+  .send, .circle {
+    flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+    background: #ffffff; color: #221d1a; box-shadow: inset 0 0 0 1.5px var(--line), 0 1px 3px rgba(0, 0, 0, .08);
+  }
   .send svg { width: 22px; height: 22px; }
   .send:disabled { opacity: .4; cursor: default; }
   .icon-btn:disabled { opacity: .4; cursor: default; }
@@ -95,12 +98,12 @@
   .entries { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
   .entry { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; }
   .main { flex: 1; min-width: 0; }
-  .head { display: flex; gap: 8px; align-items: baseline; text-align: left; width: 100%; border-radius: 8px; }
-  .head:hover .what { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  .time { flex: none; font-size: 12.5px; font-weight: 700; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .tap { display: block; text-align: left; border-radius: 6px; }
+  .tap:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .time { font-size: 12.5px; font-weight: 700; color: var(--soft); font-variant-numeric: tabular-nums; }
   .what { font-weight: 600; overflow-wrap: anywhere; }
   .sub { margin-top: 1px; font-size: 12.5px; color: var(--soft); overflow-wrap: anywhere; }
-  .side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
+  .side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; padding-top: 19px; }
   .kcal { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .kcal.leer { color: var(--soft); font-weight: 600; }
   .thumb { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--line); }
@@ -110,17 +113,16 @@
   @keyframes puls { 50% { opacity: .45; } }
   .fehler .what { color: var(--accent); font-weight: 500; }
 
-  /* Bearbeiten */
-  .edit { display: grid; gap: 8px; padding: 12px; margin: 4px -4px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
-  .edit label { font-size: 12px; font-weight: 600; color: var(--soft); }
-  .edit .row > div { display: grid; gap: 3px; }
-  .edit .kcal-field { width: 110px; }
-  .edit-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .btn { height: 42px; padding: 0 16px; border-radius: 999px; font-weight: 700; font-size: 14px; }
-  .btn-main { background: var(--accent); color: var(--on-accent); }
-  .btn-soft { background: color-mix(in srgb, var(--ink) 7%, transparent); }
-  .btn-del { margin-left: auto; color: var(--accent); }
-  .btn-del.sure { background: var(--warn-bg); }
+  /* Bearbeiten: nur das angetippte Feld, mit ✓ und ✕ */
+  .inline { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+  .inline .field { height: 40px; padding: 0 12px; }
+  .inline .grow { flex: 1; width: 0; }
+  .inline .time-field { width: 104px; }
+  .inline .kcal-field { width: 96px; }
+  .inline .kcal-unit { font-size: 14px; color: var(--soft); }
+  .circle { width: 38px; height: 38px; }
+  .circle svg { width: 18px; height: 18px; }
+  .frage { margin: 2px 0 0; font-size: 12.5px; font-weight: 600; color: var(--accent); }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
 
@@ -140,27 +142,25 @@
         <button type="button" id="attach-x" aria-label="Foto entfernen">×</button>
       </div>
       <div class="row">
-        <input class="field grow" id="text" type="text" placeholder="Was isst du? (beim Foto: Notiz)" autocomplete="off" maxlength="200">
-        <button class="icon-btn" id="btn-cam" type="button" aria-label="Foto machen">📷</button>
-        <button class="icon-btn" id="btn-gal" type="button" aria-label="Foto aus Galerie">🖼</button>
+        <input class="field grow" id="text" type="text" placeholder="Was isst du?" autocomplete="off" maxlength="200">
+        <button class="icon-btn" id="btn-foto" type="button" aria-label="Foto machen oder aus der Galerie wählen">📷</button>
       </div>
+      <input class="field" id="note" type="text" placeholder="Notiz zum Foto (optional), z. B. „halbe Portion“" autocomplete="off" maxlength="200">
       <div class="row">
         <label class="time-label" for="time">Uhrzeit</label>
         <input class="field time-field" id="time" type="time" required>
         <span class="grow"></span>
-        <button class="send" id="send" type="submit" aria-label="Eintrag abschicken">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        <button class="send" id="send" type="submit" aria-label="Eintragen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         </button>
       </div>
-      <p class="small" id="ai-note">Claude erkennt dein Essen und schätzt die Kalorien. Tippe auf einen Eintrag, um ihn zu ändern.</p>
     </form>
   </div>
 
   <p class="hint gutter">← Wische nach links für frühere Tage</p>
   <div class="days" id="days" aria-label="Tagesseiten"></div>
 
-  <input type="file" id="in-cam" accept="image/*" capture="environment" hidden>
-  <input type="file" id="in-gal" accept="image/*" hidden>
+  <input type="file" id="in-foto" accept="image/*" hidden>
 </div>
 
 <script>
@@ -223,40 +223,42 @@
       : `<span class="goal done">Tagesziel von ${zahl(TAGESZIEL)} kcal erreicht${rest < 0 ? ` (+${zahl(-rest)})` : ""}</span>`;
     return `<div class="total"><span class="lbl">${heute ? "Heute bisher" : "An diesem Tag"}</span><b>${zahl(summe)} kcal</b>${ziel}</div>`;
   }
+  const ICON_OK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+  const ICON_NEIN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`;
+  // Nur das angetippte Feld wird zum Eingabefeld, dazu ✓ und ✕
+  function feldForm(e, k, feld) {
+    let input;
+    if (feld === "t") input = `<input class="field time-field" id="e-feld" type="time" value="${esc(e.t)}" required aria-label="Uhrzeit">`;
+    else if (feld === "kcal") input = `<input class="field kcal-field" id="e-feld" type="number" inputmode="numeric" min="0" max="10000" value="${e.kcal ?? ""}" aria-label="Kalorien"><span class="kcal-unit">kcal</span>`;
+    else input = `<input class="field grow" id="e-feld" type="text" value="${esc(e.text)}" maxlength="200" autocomplete="off" aria-label="Was du gegessen hast">`;
+    return `<form class="inline" data-save="${esc(e.id)}" data-day="${k}" data-feld="${feld}">${input}
+      <button class="circle" type="submit" aria-label="Speichern">${ICON_OK}</button>
+      <button class="circle" type="button" data-cancel aria-label="Abbrechen">${ICON_NEIN}</button></form>
+      ${feld === "text" && offen?.frage ? `<p class="frage">Leer speichern löscht den Eintrag. Tippe nochmal auf ✓, um ihn zu löschen.</p>` : ""}`;
+  }
   function eintragHtml(e, k) {
-    if (offen === e.id) return bearbeitenHtml(e, k);
+    const ed = offen && offen.id === e.id ? offen.feld : null, id = esc(e.id);
     const teile = Array.isArray(e.teile) && e.teile.length ? e.teile.map((t) => esc(t.name)).join(", ") : "";
     const sub = [teile, e.hinweis ? esc(e.hinweis) : ""].filter(Boolean).join(" · ");
-    const kc = e.kcal == null ? `<span class="kcal leer">– kcal</span>` : `<span class="kcal">${zahl(e.kcal)} kcal</span>`;
+    const zeit = ed === "t" ? feldForm(e, k, "t")
+      : `<button class="tap time" type="button" data-open="${id}" data-feld="t" aria-label="Uhrzeit ${esc(e.t)} ändern">${esc(e.t)}</button>`;
+    const was = ed === "text" ? feldForm(e, k, "text")
+      : `<button class="tap what" type="button" data-open="${id}" data-feld="text" aria-label="${esc(e.text)} ändern">${esc(e.text)}</button>`;
+    const kcForm = ed === "kcal" ? feldForm(e, k, "kcal") : "";
+    const kc = ed === "kcal" ? ""
+      : `<button class="tap kcal ${e.kcal == null ? "leer" : ""}" type="button" data-open="${id}" data-feld="kcal" aria-label="Kalorien ändern">${e.kcal == null ? "– kcal" : zahl(e.kcal) + " kcal"}</button>`;
     return `<li class="entry">
-      <div class="main">
-        <button class="head" type="button" data-open="${esc(e.id)}" aria-label="Eintrag ${esc(e.text)} bearbeiten"><span class="time">${esc(e.t)}</span><span class="what">${esc(e.text)}</span></button>
-        ${sub ? `<div class="sub">${sub}</div>` : ""}
-      </div>
+      <div class="main">${zeit}${was}${kcForm}${sub ? `<div class="sub">${sub}</div>` : ""}</div>
       <div class="side">${kc}${e.thumb ? `<img class="thumb" src="${esc(e.thumb)}" alt="">` : ""}</div>
     </li>`;
   }
-  function bearbeitenHtml(e, k) {
-    return `<li><form class="edit" data-save="${esc(e.id)}" data-day="${k}">
-      <div class="row"><div class="grow"><label for="e-text">Was</label><input class="field" id="e-text" value="${esc(e.text)}" maxlength="200" autocomplete="off"></div></div>
-      <div class="row">
-        <div><label for="e-time">Uhrzeit</label><input class="field time-field" id="e-time" type="time" value="${esc(e.t)}" required></div>
-        <div><label for="e-kcal">Kalorien</label><input class="field kcal-field" id="e-kcal" type="number" inputmode="numeric" min="0" max="10000" value="${e.kcal ?? ""}"></div>
-      </div>
-      <div class="edit-actions">
-        <button class="btn btn-main" type="submit">Speichern</button>
-        <button class="btn btn-soft" type="button" data-cancel>Abbrechen</button>
-        <button class="btn btn-del" type="button" data-del="${esc(e.id)}" data-day="${k}">Löschen</button>
-      </div>
-    </form></li>`;
-  }
   function wartenHtml(p) {
     return `<li class="entry ${p.fehler ? "fehler" : "pending"}">
-      <div class="main"><div class="head"><span class="time">${esc(p.t)}</span><span class="what">${esc(p.label)}</span></div></div>
+      <div class="main"><div class="time">${esc(p.t)}</div><div class="what">${esc(p.label)}</div></div>
       <div class="side">${p.thumb ? `<img class="thumb" src="${esc(p.thumb)}" alt="">` : ""}</div></li>`;
   }
   function zeichnen() {
-    if (document.activeElement?.closest?.(".edit")) return; // nicht beim Tippen dazwischenfunken
+    if (document.activeElement?.closest?.(".inline")) return; // nicht beim Tippen dazwischenfunken
     const box = $("#days");
     const altLinks = box.scrollLeft, warAmEnde = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4;
     box.innerHTML = tagListe().map((d) => {
@@ -370,69 +372,71 @@
 
   function kiUmschalten() {
     const fotoGeht = !!sample && !kiAus && bilderOk;
-    $("#btn-cam").disabled = !fotoGeht; $("#btn-gal").disabled = !fotoGeht;
-    $("#ai-note").textContent = fotoGeht
-      ? "Claude erkennt dein Essen und schätzt die Kalorien. Tippe auf einen Eintrag, um ihn zu ändern."
-      : "Fotos auswerten geht nur auf claude.ai, wenn du Claude erlaubst. Eintippen klappt immer, die Kalorien trägst du dann selbst ein.";
+    $("#btn-foto").disabled = !fotoGeht;
+    $("#note").hidden = !fotoGeht;
   }
-  $("#btn-cam").onclick = () => $("#in-cam").click();
-  $("#btn-gal").onclick = () => $("#in-gal").click();
-  for (const id of ["#in-cam", "#in-gal"]) $(id).addEventListener("change", async (e) => {
+  // Ohne "capture" bietet das Handy selbst an: Kamera oder Galerie
+  $("#btn-foto").onclick = () => $("#in-foto").click();
+  $("#in-foto").addEventListener("change", async (e) => {
     const file = e.target.files?.[0]; e.target.value = "";
     if (!file) return;
     foto = await bildVorbereiten(file);
     $("#attach-img").src = foto.thumb || "";
     $("#attach").hidden = false;
-    $("#text").placeholder = "Notiz zum Foto (optional), z. B. halbe Portion";
   });
-  function fotoWeg() { foto = null; $("#attach").hidden = true; $("#text").placeholder = "Was isst du? (beim Foto: Notiz)"; }
+  function fotoWeg() { foto = null; $("#attach").hidden = true; }
   $("#attach-x").onclick = fotoWeg;
 
   $("#add").addEventListener("submit", (e) => {
     e.preventDefault();
-    const text = $("#text").value.trim().slice(0, 200), t = $("#time").value || uhrzeit(new Date());
+    const text = $("#text").value.trim().slice(0, 200), notiz = $("#note").value.trim().slice(0, 200);
+    const t = $("#time").value || uhrzeit(new Date());
     if (!text && !foto) { $("#text").focus(); return; }
     const k = tagFuerUhrzeit(t);
     hinweis("");
-    if (foto) fotoEintragen(foto, text, t, k); else textEintragen(text, t, k);
-    $("#text").value = ""; fotoWeg();
+    if (foto) fotoEintragen(foto, [text, notiz].filter(Boolean).join(". "), t, k);
+    else textEintragen(notiz ? `${text} (${notiz})` : text, t, k);
+    $("#text").value = ""; $("#note").value = ""; fotoWeg();
     zeitAngefasst = false; zeitAufJetzt();
     const box = $("#days"); box.scrollLeft = box.scrollWidth;
   });
 
-  /* ---------- Einträge bearbeiten ---------- */
+  /* ---------- Einträge bearbeiten: Feld antippen, ✓ oder ✕ ---------- */
+  function schliessen() { offen = null; document.activeElement?.blur(); zeichnen(); }
   $("#days").addEventListener("click", (e) => {
     const auf = e.target.closest("[data-open]");
-    if (auf) { offen = auf.dataset.open; zeichnen(); $("#e-text")?.focus(); return; }
-    if (e.target.closest("[data-cancel]")) { offen = null; document.activeElement?.blur(); zeichnen(); return; }
-    const del = e.target.closest("[data-del]");
-    if (del) {
-      if (!del.classList.contains("sure")) {
-        del.classList.add("sure"); del.textContent = "Wirklich löschen?";
-        setTimeout(() => { if (del.isConnected) { del.classList.remove("sure"); del.textContent = "Löschen"; } }, 3000);
-        return;
-      }
-      const k = del.dataset.day;
-      tage[k] = (tage[k] || []).filter((x) => x.id !== del.dataset.del);
-      offen = null; document.activeElement?.blur(); zeichnen(); speichern(k);
+    if (auf) {
+      offen = { id: auf.dataset.open, feld: auf.dataset.feld, frage: false };
+      document.activeElement?.blur(); zeichnen();
+      const f = $("#e-feld"); if (f) { f.focus(); if (f.select) try { f.select(); } catch {} }
+      return;
     }
+    if (e.target.closest("[data-cancel]")) schliessen();
   });
   $("#days").addEventListener("submit", (e) => {
     const f = e.target.closest("[data-save]");
     if (!f) return;
     e.preventDefault();
-    const k = f.dataset.day, eintrag = (tage[k] || []).find((x) => x.id === f.dataset.save);
-    if (eintrag) {
-      const text = f.querySelector("#e-text").value.trim().slice(0, 200);
-      if (text) eintrag.text = text;
-      eintrag.t = f.querySelector("#e-time").value || eintrag.t;
-      const kc = f.querySelector("#e-kcal").value.trim();
-      const neu = kc === "" ? null : kcalOk(kc);
+    const k = f.dataset.day, feld = f.dataset.feld, wert = f.querySelector("#e-feld").value.trim();
+    const eintrag = (tage[k] || []).find((x) => x.id === f.dataset.save);
+    if (!eintrag) return schliessen();
+    if (feld === "text") {
+      if (!wert) {
+        if (!offen?.frage) { offen.frage = true; document.activeElement?.blur(); zeichnen(); $("#e-feld")?.focus(); return; }
+        tage[k] = tage[k].filter((x) => x.id !== eintrag.id);
+        speichern(k); return schliessen();
+      }
+      eintrag.text = wert.slice(0, 200);
+    } else if (feld === "t") {
+      if (wert) eintrag.t = wert;
+    } else {
+      const neu = wert === "" ? null : kcalOk(wert);
       if (neu !== eintrag.kcal) { eintrag.kcal = neu; eintrag.hinweis = (eintrag.hinweis || "").replace(/grob geschätzt( – )?/, ""); }
-      speichern(k);
     }
-    offen = null; document.activeElement?.blur(); zeichnen();
+    speichern(k);
+    schliessen();
   });
+  $("#days").addEventListener("keydown", (e) => { if (e.key === "Escape" && e.target.closest(".inline")) schliessen(); });
 
   /* ---------- Start ---------- */
   zeitAufJetzt();

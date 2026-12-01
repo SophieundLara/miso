@@ -142,3 +142,33 @@
 }
 .add input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
 .add .btn-cook { flex: none; width: 48px; height: 48px; margin: 0; padding: 0; font-size: 26px; font-weight: 500; background: var(--ink); }
+
+/* ---------- Kleines, verschiebbares Timer-Fenster ---------- */
+.timer.aktiv .treset { display: block; }
+.tfloat {
+  position: fixed; z-index: 40;
+  right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: 236px; max-width: calc(100vw - 24px);
+  padding: 6px 8px 8px; border-radius: 20px; color: #fff;
+  background: rgba(34, 29, 26, .86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .28), inset 0 0 0 1px rgba(255, 255, 255, .08);
+  touch-action: none;
+}
+.tfloat[hidden] { display: none; }
+.tfloat.zieht { opacity: .9; box-shadow: 0 18px 44px rgba(0, 0, 0, .35); }
+.tf-head {
+  display: flex; align-items: center; justify-content: center; gap: 6px; height: 22px; margin-bottom: 2px;
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .6);
+  cursor: grab; user-select: none;
+}
+.tfloat.zieht .tf-head { cursor: grabbing; }
+.tf-grip { width: 28px; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, .35); }
+.tf-row { display: flex; align-items: center; gap: 6px; padding: 4px 2px; border-radius: 14px; }
+.tf-row + .tf-row { border-top: 1px solid rgba(255, 255, 255, .1); }
+.tf-row.ring { background: #e0402f; animation: pulse .8s ease-in-out infinite; }
+.tf-go { flex: 1; min-width: 0; text-align: left; color: #fff; padding: 2px 4px; }
+.tf-go b { display: block; font-size: 20px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.tf-go small { display: block; font-size: 11px; opacity: .72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tf-btn { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 14px; background: rgba(255, 255, 255, .14); }
+.tf-btn:active { background: rgba(255, 255, 255, .28); }

@@ -435,12 +435,17 @@ function renderCook(r, d) {
 }
 
 /* =================================================================
-   Timer: starten, pausieren, ±, zurücksetzen, Alarm.
-   Die empfohlene Zeit läuft im Hintergrund mit.
+   Timer: starten, pausieren, ±, abbrechen, Alarm.
+   - Die empfohlene Zeit läuft im Hintergrund mit.
+   - Laufende Timer werden gespeichert: Sie laufen weiter, auch wenn
+     MISO geschlossen wird, und stimmen beim Zurückkommen.
+   - Ein kleines, verschiebbares Timer-Fenster zeigt sie auf jeder Seite.
    ================================================================= */
 const Timers = (() => {
+  const SPEICHER = "miso-timer", POS = "miso-timer-pos";
   // key -> { label, orig, dur, acc (gelaufene Sek.), run (Startzeit oder null), ring }
-  const all = {};
+  const all = (() => { try { return JSON.parse(localStorage.getItem(SPEICHER)) || {}; } catch { return {}; } })();
+  const sichern = () => { try { localStorage.setItem(SPEICHER, JSON.stringify(all)); } catch {} };
   let audio = null;
 
   const fmt = (s) => {
@@ -450,13 +455,16 @@ const Timers = (() => {
   };
   const get = (key, min, label) => {
     const s = Math.round(min * 60);
-    return (all[key] ||= { label, orig: s, dur: s, acc: 0, run: null, ring: false });
+    const t = (all[key] ||= { label, orig: s, dur: s, acc: 0, run: null, ring: false });
+    t.label = label;
+    return t;
   };
   const elapsed = (t) => t.acc + (t.run ? (Date.now() - t.run) / 1000 : 0);
   const remaining = (t) => t.dur - elapsed(t);
   const step = (t) => (t.orig >= 300 ? 60 : 30); // ±1 Minute, bei kurzen Timern ±30 Sekunden
   const stepLabel = (t) => (step(t) === 60 ? "1 Minute" : "30 Sekunden");
-  const aktiv = (t) => t.run || t.ring || t.acc > 0 || t.dur !== t.orig;
+  const aktiv = (t) => !!(t.run || t.ring || t.acc > 0 || t.dur !== t.orig);
+  const klartext = (s) => { const x = document.createElement("textarea"); x.innerHTML = s; return x.value; };
 
   function html(key, min, label) {
     const t = get(key, min, label);
@@ -465,43 +473,83 @@ const Timers = (() => {
         <button class="tbtn" data-act="minus" aria-label="${stepLabel(t)} weniger">−</button>
         <button class="tmain" data-act="toggle"><span class="tico"></span><span class="tt">${fmt(remaining(t))}</span></button>
         <button class="tbtn" data-act="plus" aria-label="${stepLabel(t)} mehr">+</button>
-        <button class="tbtn treset" data-act="reset" aria-label="Timer zurücksetzen">↺</button>
+        <button class="tbtn treset" data-act="stop" aria-label="Timer abbrechen">✕</button>
       </div>
       <div class="trec"></div>
     </div>`;
   }
 
-  function click(e) {
-    const btn = e.target.closest("[data-act]");
-    if (!btn) return;
-    const t = all[btn.closest("[data-timer]").dataset.timer];
+  // Benachrichtigung erlauben lassen (nur beim ersten Start, durch Antippen ausgelöst)
+  function erlaubnisFragen() {
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch?.(() => {});
+  }
+  function melden(key, t) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const titel = "⏰ Timer fertig";
+    const opt = { body: klartext(t.label), tag: key, renotify: true, requireInteraction: true, vibrate: [400, 200, 400, 200, 400], icon: "icons/icon-192.png" };
+    if (navigator.serviceWorker?.ready) navigator.serviceWorker.ready.then((r) => r.showNotification(titel, opt)).catch(() => { try { new Notification(titel, opt); } catch {} });
+    else { try { new Notification(titel, opt); } catch {} }
+  }
+
+  function aktion(key, act) {
+    const t = all[key];
+    if (!t) return;
     unlockAudio();
-    const act = btn.dataset.act;
     if (act === "toggle") {
       if (t.ring) { t.ring = false; t.acc = 0; t.run = null; t.dur = t.orig; }
       else if (t.run) { t.acc = elapsed(t); t.run = null; }
-      else { if (remaining(t) <= 0) { t.acc = 0; } t.run = Date.now(); }
+      else { if (remaining(t) <= 0) t.acc = 0; t.run = Date.now(); erlaubnisFragen(); }
     } else if (act === "plus" || act === "minus") {
       const d = (act === "plus" ? 1 : -1) * step(t);
       t.dur = Math.max(Math.ceil(elapsed(t)) + 1, step(t), t.dur + d);
       t.ring = false;
-    } else if (act === "reset") {
+    } else if (act === "stop") {
+      // Abbrechen: Timer anhalten und auf die empfohlene Zeit zurücksetzen
       t.ring = false; t.run = null; t.acc = 0; t.dur = t.orig;
     }
+    sichern();
     paint();
+  }
+  function click(e) {
+    const btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    aktion(btn.closest("[data-timer], [data-tkey]").dataset.timer || btn.closest("[data-tkey]").dataset.tkey, btn.dataset.act);
   }
 
   function tick() {
-    let ringing = false;
-    for (const t of Object.values(all)) {
+    let ringing = false, geaendert = false;
+    for (const [key, t] of Object.entries(all)) {
       if (t.run && remaining(t) <= 0) {
-        t.acc = t.dur; t.run = null; t.ring = true;
+        t.acc = t.dur; t.run = null; t.ring = true; geaendert = true;
         if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
+        if (document.hidden) melden(key, t);
       }
       if (t.ring) ringing = true;
     }
-    if (ringing && Date.now() % 1600 < 260) beep();
+    if (geaendert) sichern();
+    if (ringing && !document.hidden && Date.now() % 1600 < 260) beep();
     paint();
+  }
+
+  /* ---------- Das kleine, verschiebbare Timer-Fenster ---------- */
+  const fenster = $("#tbar");
+  fenster.className = "tfloat";
+  let aufbau = "";
+  function fensterMalen(active) {
+    const sig = active.map(([k, t]) => k + (t.ring ? "r" : t.run ? "l" : "p")).join("|");
+    if (sig !== aufbau) {
+      aufbau = sig;
+      fenster.innerHTML = `<div class="tf-head" data-drag><span class="tf-grip" aria-hidden="true"></span>Timer</div>` +
+        active.map(([key, t]) => `<div class="tf-row ${t.ring ? "ring" : ""}" data-tkey="${key}">
+          <button class="tf-go" type="button" data-goto="${key}"><b class="tf-time"></b><small>${t.label}</small></button>
+          <button class="tf-btn" type="button" data-act="toggle" aria-label="${t.ring ? "Alarm stoppen" : t.run ? "Pause" : "Weiter"}">${t.ring ? "⏰" : t.run ? "❚❚" : "▶"}</button>
+          <button class="tf-btn" type="button" data-act="stop" aria-label="Timer abbrechen">✕</button>
+        </div>`).join("");
+    }
+    active.forEach(([key, t]) => {
+      const el = fenster.querySelector(`[data-tkey="${key}"] .tf-time`);
+      if (el) el.textContent = t.ring ? "Fertig!" : fmt(remaining(t));
+    });
   }
 
   function paint() {
@@ -513,29 +561,57 @@ const Timers = (() => {
       el.classList.toggle("paused", paused);
       el.classList.toggle("ring", t.ring);
       el.classList.toggle("changed", changed);
+      el.classList.toggle("aktiv", aktiv(t));
       $(".tt", el).textContent = t.ring ? "Fertig! Stopp" : fmt(remaining(t));
       $(".tico", el).textContent = t.ring ? "⏰" : running ? "❚❚" : "▶";
       if (changed) {
         const rest = t.orig - elapsed(t);
-        $(".trec", el).textContent = rest > 0
-          ? `Empfohlene Zeit: noch ${fmt(rest)}` : "Die empfohlene Zeit ist schon um";
+        $(".trec", el).textContent = rest > 0 ? `Empfohlene Zeit: noch ${fmt(rest)}` : "Die empfohlene Zeit ist schon um";
       }
     });
     const active = Object.entries(all).filter(([, t]) => aktiv(t));
-    const bar = $("#tbar");
-    bar.hidden = !active.length;
-    bar.innerHTML = active.map(([key, t]) =>
-      `<button class="tchip ${t.ring ? "ring" : ""} ${t.run ? "" : "is-paused"}" data-goto="${key}">
-        <span>${t.ring ? "⏰" : t.run ? "⏱" : "❚❚"}</span><b>${t.ring ? "Fertig!" : fmt(remaining(t))}</b><small>${t.label}</small></button>`).join("");
+    fenster.hidden = !active.length;
+    fensterMalen(active);
   }
 
-  $("#tbar").addEventListener("click", (e) => {
+  fenster.addEventListener("click", (e) => {
+    if (e.target.closest("[data-act]")) return click(e);
     const b = e.target.closest("[data-goto]");
     if (!b) return;
     const el = document.querySelector(`[data-timer="${b.dataset.goto}"]`);
     if (el) el.closest(".ktile").scrollIntoView({ behavior: "smooth", block: "center" });
     else location.hash = "#k/" + b.dataset.goto.split(":")[0];
   });
+
+  // Verschieben mit dem Finger (oder der Maus) an der Kopfzeile
+  const setzen = (x, y) => {
+    const w = fenster.offsetWidth, h = fenster.offsetHeight;
+    x = Math.min(Math.max(8, x), innerWidth - w - 8);
+    y = Math.min(Math.max(8, y), innerHeight - h - 8);
+    fenster.style.left = x + "px"; fenster.style.top = y + "px";
+    fenster.style.right = "auto"; fenster.style.bottom = "auto";
+    return { x, y };
+  };
+  try { const p = JSON.parse(localStorage.getItem(POS)); if (p) requestAnimationFrame(() => setzen(p.x, p.y)); } catch {}
+  let zug = null;
+  fenster.addEventListener("pointerdown", (e) => {
+    if (!e.target.closest("[data-drag]")) return;
+    const r = fenster.getBoundingClientRect();
+    zug = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+    fenster.setPointerCapture(e.pointerId);
+    fenster.classList.add("zieht");
+    e.preventDefault();
+  });
+  fenster.addEventListener("pointermove", (e) => { if (zug) setzen(e.clientX - zug.dx, e.clientY - zug.dy); });
+  const loslassen = () => {
+    if (!zug) return;
+    zug = null; fenster.classList.remove("zieht");
+    const r = fenster.getBoundingClientRect();
+    try { localStorage.setItem(POS, JSON.stringify({ x: r.left, y: r.top })); } catch {}
+  };
+  fenster.addEventListener("pointerup", loslassen);
+  fenster.addEventListener("pointercancel", loslassen);
+  addEventListener("resize", () => { if (fenster.style.left) { const r = fenster.getBoundingClientRect(); setzen(r.left, r.top); } });
 
   function unlockAudio() {
     if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch {} }
@@ -554,7 +630,10 @@ const Timers = (() => {
     });
   }
 
+  // Zurück in MISO? Sofort prüfen, ob in der Zwischenzeit ein Timer abgelaufen ist
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
   setInterval(tick, 250);
+  requestAnimationFrame(paint);
   return { html, click, paint };
 })();
 

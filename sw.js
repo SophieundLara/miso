@@ -3,9 +3,9 @@
    der die App auf dem Handy speichert, damit sie auch ohne Internet
    startet. Bei jeder Änderung an der App VERSION hochzählen.
    =================================================================== */
-const VERSION = "miso-v8";
+const VERSION = "miso-v9";
 // Gleiche Nummer wie in index.html (?v=…), damit alle Dateien zusammenpassen
-const V = "?v=8";
+const V = "?v=9";
 const DATEIEN = [
   "./", "index.html",
   ...["style.css", "cook.css", "extra.css", "eigene.css", "art.js", "recipes.js", "booster.js", "eigene.js", "app.js"].map((f) => f + V),
@@ -55,4 +55,15 @@ self.addEventListener("fetch", (e) => {
         .catch(async () => (await caches.match(req)) || (await caches.match(req, { ignoreSearch: true })) || caches.match("index.html"))
     );
   }
+});
+
+// Tippt man auf die "Timer fertig"-Benachrichtigung, öffnet sich MISO
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((liste) => {
+      const offen = liste.find((c) => c.url.startsWith(self.registration.scope));
+      return offen ? offen.focus() : self.clients.openWindow(self.registration.scope);
+    })
+  );
 });

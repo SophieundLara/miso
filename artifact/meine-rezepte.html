@@ -1,0 +1,639 @@
+<title>MISO Meine Rezepte</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Courgette&display=swap">
+<style>
+  /* Wie MISO: Papier, Tinte, Karamell als Farbe für eigene Rezepte. Zwei Spalten Karten, Detailseiten als volle Ansicht. */
+  :root {
+    --paper: #fbf8f1; --card: #ffffff; --ink: #221d1a; --soft: #6f6760; --line: #ece6dc;
+    --c: #b5793a; --c-soft: #f3e6d6; --warn: #c4473f; --warn-bg: #fdecea; --ok-bg: #fff4d6;
+    --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --script: "Courgette", "Brush Script MT", cursive;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #1b1714; --card: #2b2622; --ink: #f1ebe3; --soft: #a99f94; --line: #3a332d;
+      --c: #d6a066; --c-soft: #3a2e22; --warn: #e2675e; --warn-bg: #3b2321; --ok-bg: #3a2f1a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #1b1714; --card: #2b2622; --ink: #f1ebe3; --soft: #a99f94; --line: #3a332d;
+    --c: #d6a066; --c-soft: #3a2e22; --warn: #e2675e; --warn-bg: #3b2321; --ok-bg: #3a2f1a;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.45; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; padding: 0; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid color-mix(in srgb, var(--c) 50%, transparent); outline-offset: 2px; }
+  .wrap { max-width: 540px; margin: 0 auto; padding-block: 12px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 14px; }
+  .notice { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--ok-bg); font-size: 14px; }
+
+  /* Kopf */
+  .top { display: flex; align-items: center; gap: 10px; }
+  .top h1, .top h2 { margin: 0; flex: 1; font-family: var(--script); font-weight: 400; font-size: 27px; line-height: 1.1; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .round { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); flex: none; }
+  .round svg { width: 20px; height: 20px; }
+
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .seg.three { grid-template-columns: repeat(3, 1fr); }
+  .seg button { height: 34px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--soft); }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+
+  /* Karten */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { display: flex; flex-direction: column; text-align: left; border-radius: 18px; overflow: hidden; background: color-mix(in srgb, var(--c) 16%, var(--card)); min-width: 0; }
+  .card:active { transform: scale(.98); }
+  .pic { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--c-soft); display: grid; place-items: center; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pic .teller { width: 46%; opacity: .55; color: var(--c); }
+  .body { padding: 10px 12px 12px; display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .kicker { font-size: 12px; font-weight: 700; color: color-mix(in srgb, var(--c) 80%, var(--ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card h3 { margin: 3px 0 4px; font-family: var(--script); font-weight: 400; font-size: 18px; line-height: 1.2; min-height: 2.4em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .card .kurz { margin: 0 0 8px; font-size: 12.5px; line-height: 1.4; color: var(--soft); min-height: 4.2em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .meta { margin-top: auto; display: flex; gap: 4px 10px; flex-wrap: wrap; font-size: 12.5px; font-weight: 600; }
+  .card.add { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .card.add .pic { background: var(--card); }
+  .plus { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 38px; line-height: 1; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .card.add .kicker { color: var(--soft); }
+  .card.entwurf { opacity: .55; filter: grayscale(.55); }
+  .tag { position: absolute; left: 8px; top: 8px; height: 22px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700; background: rgba(255, 255, 255, .92); color: #221d1a; }
+  .leer { grid-column: 1 / -1; margin: 0; color: var(--soft); text-align: center; padding: 10px 0; font-size: 14px; }
+
+  /* Editor */
+  .label { margin-top: 10px; font-size: 13px; font-weight: 700; }
+  .opt { margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; color: var(--soft); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .form { display: grid; gap: 6px; }
+  .field { width: 100%; min-width: 0; height: 48px; padding: 0 16px; border-radius: 14px; border: 0; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); font-size: 16px; }
+  .field:focus { outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
+  textarea.field { height: auto; padding: 12px 16px; line-height: 1.5; resize: vertical; }
+  .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .row3 > div { display: grid; gap: 6px; min-width: 0; }
+  .tip { margin: 2px 2px 0; font-size: 13px; color: var(--soft); }
+  .photo { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; display: grid; place-items: center; align-content: center; gap: 10px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--soft); font-size: 14px; font-weight: 600; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .photo .chip { position: absolute; right: 10px; bottom: 10px; height: 30px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; background: rgba(255, 255, 255, .92); color: #221d1a; font-size: 13px; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .step { display: flex; align-items: flex-start; gap: 8px; }
+  .nr { flex: none; width: 28px; height: 28px; margin-top: 10px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--c-soft); color: color-mix(in srgb, var(--c) 80%, var(--ink)); }
+  .step textarea { flex: 1; width: 0; min-height: 48px; overflow: hidden; resize: none; }
+  .x { flex: none; width: 32px; height: 32px; margin-top: 8px; border-radius: 50%; font-size: 20px; color: var(--soft); }
+  .x[hidden] { display: none; }
+  .add-step { justify-self: start; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 8px; border-radius: 999px; font-size: 14px; font-weight: 700; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .add-step span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .error { margin: 6px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--warn-bg); color: var(--warn); font-size: 14px; font-weight: 600; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .btn { height: 52px; border-radius: 999px; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-main { background: var(--c); color: #fff; }
+  .btn-ghost { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .btn-del { height: 44px; color: var(--warn); font-weight: 700; border-radius: 999px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  /* Rezeptseite */
+  .hero { position: relative; margin: -12px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); aspect-ratio: 4 / 3; max-width: none; overflow: hidden; background: var(--c-soft); display: grid; place-items: center; }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero .teller { width: 34%; opacity: .5; color: var(--c); }
+  .hero .round { position: absolute; left: max(14px, env(safe-area-inset-left, 0px)); top: 14px; background: rgba(255, 255, 255, .95); color: #221d1a; }
+  .title-kick { font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 80%, var(--ink)); }
+  .rezept h2 { margin: 2px 0 4px; font-family: var(--script); font-weight: 400; font-size: 32px; line-height: 1.1; overflow-wrap: anywhere; }
+  .desc { margin: 0; color: var(--soft); overflow-wrap: anywhere; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: var(--card); border-radius: 14px; padding: 10px 6px; text-align: center; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+  .stat b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+  .stat small { font-size: 12px; color: var(--soft); }
+  .stepper { display: flex; align-items: center; justify-content: space-between; }
+  .stepper button { width: 30px; height: 30px; border-radius: 50%; font-size: 20px; background: var(--c-soft); }
+  .box { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 6px 20px rgba(34, 29, 26, .06); }
+  .box h3 { margin: 0; font-size: 19px; }
+  .progress { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; font-size: 13px; font-weight: 600; }
+  .progress[hidden] { display: none; }
+  .bar { flex: 1; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--c); transition: width .3s; }
+  .group h4 { margin: 14px 0 2px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+  .check { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; cursor: pointer; user-select: none; }
+  .check input { position: absolute; opacity: 0; pointer-events: none; }
+  .bx { flex: none; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 22%, transparent); display: grid; place-items: center; }
+  .bx::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) scale(0); transition: transform .15s; }
+  .check input:checked + .bx { background: var(--c); box-shadow: none; }
+  .check input:checked + .bx::after { transform: rotate(45deg) scale(1); }
+  .check input:focus-visible + .bx { outline: 3px solid color-mix(in srgb, var(--c) 45%, transparent); outline-offset: 2px; }
+  .txt { flex: 1; overflow-wrap: anywhere; }
+  .check input:checked ~ .txt { opacity: .4; text-decoration: line-through; }
+  .ca { color: var(--soft); font-weight: 600; }
+  .loading { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--c-soft); font-size: 14px; font-weight: 600; }
+  .dot3 { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--c) 30%, transparent); border-top-color: var(--c); animation: dreh .8s linear infinite; flex: none; }
+  @keyframes dreh { to { transform: rotate(360deg); } }
+  .done { margin-top: 12px; padding: 12px; border-radius: 14px; text-align: center; font-weight: 700; background: var(--c-soft); }
+
+  /* Kochmodus */
+  .tile { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 6px 20px rgba(34, 29, 26, .06); cursor: pointer; user-select: none; }
+  .tile.current { box-shadow: 0 0 0 2px var(--c), 0 10px 26px color-mix(in srgb, var(--c) 22%, transparent); }
+  .tile.fertig { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); opacity: .55; }
+  .tile.fertig .ttext { text-decoration: line-through; }
+  .thead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .tnum { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; background: var(--c-soft); color: color-mix(in srgb, var(--c) 80%, var(--ink)); }
+  .tile.current .tnum, .tile.fertig .tnum { background: var(--c); color: #fff; }
+  .tlabel { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+  .ttext { margin: 0; font-size: 18px; line-height: 1.5; overflow-wrap: anywhere; }
+  .ttext b { background: var(--c-soft); padding: 0 4px; border-radius: 5px; }
+  .timer { margin-top: 14px; cursor: default; }
+  .trow { display: flex; align-items: center; gap: 8px; }
+  .tbtn { width: 44px; height: 44px; flex: none; border-radius: 50%; font-size: 22px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .tmain { flex: 1; height: 48px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: var(--ink); color: var(--paper); font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .timer.running .tmain { background: var(--c); color: #fff; }
+  .timer.ring .tmain { background: var(--warn); color: #fff; animation: puls .8s ease-in-out infinite; }
+  .treset[hidden] { display: none; }
+  .trec { margin-top: 6px; text-align: center; font-size: 13px; font-weight: 600; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .trec[hidden] { display: none; }
+  @keyframes puls { 50% { transform: scale(1.04); } }
+  .finish { text-align: center; padding: 22px 16px; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 2px var(--c); }
+  .finish h3 { margin: 0 0 4px; font-family: var(--script); font-weight: 400; font-size: 40px; color: color-mix(in srgb, var(--c) 85%, var(--ink)); }
+  .finish p { margin: 0; }
+  .konfetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 60; pointer-events: none; }
+
+  /* Rückfrage-Fenster */
+  .modal { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; background: rgba(20, 16, 12, .22); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .dialog { width: min(320px, 100%); padding: 22px 20px 16px; border-radius: 26px; text-align: center; background: color-mix(in srgb, var(--card) 68%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5), 0 18px 50px rgba(0, 0, 0, .22); }
+  .dialog h3 { margin: 0 0 4px; font-size: 18px; }
+  .dialog p { margin: 0 0 18px; font-size: 14px; color: var(--soft); overflow-wrap: anywhere; }
+  .dialog .actions { margin: 0; }
+  .dialog .btn { height: 46px; }
+  .dialog .rot { background: var(--warn); color: #fff; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="wrap" id="app" aria-live="polite"></div>
+<input type="file" id="foto-in" accept="image/*" hidden>
+
+<script>
+(() => {
+  /* ===================== Grundlagen ===================== */
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const MISO = "https://sophieundlara.github.io/miso/";
+  const TYPEN = { fruehstueck: "Frühstück", gericht: "Gericht", dessert: "Dessert" };
+  const BEREICHE = { obst: "Obst & Gemüse", brot: "Brot & Backwaren", fleisch: "Fleisch & Fisch", kuehl: "Kühlregal & Käse", trocken: "Nudeln, Reis & Dosen", gewuerz: "Gewürze, Soßen & Öl", backen: "Backen & Süßes", asia: "Asia-Regal", getraenke: "Getränke", tk: "Tiefkühltruhe", sonst: "Sonstiges" };
+  const ICON_BACK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`;
+  const TELLER = `<svg class="teller" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><ellipse cx="32" cy="38" rx="26" ry="10"/><ellipse cx="32" cy="36" rx="17" ry="6"/><path d="M22 30c2-8 18-8 20 0M48 8v18M44 8v8a4 4 0 0 0 8 0V8M14 8v24M14 8c-4 3-4 10 0 12"/></svg>`;
+
+  let db = null, uid = null, sample = null, bilderOk = false;
+  let rezepte = {};                       // id -> Dokument
+  let ansicht = { name: "liste" };        // liste | edit | rezept | kochen
+  let filter = "alle";
+  let geladen = false;
+  const schaetztGerade = new Set();       // ids, für die Claude gerade die Liste erstellt
+  const app = $("#app");
+
+  /* ===================== Speichern ===================== */
+  const ketten = {};
+  function speichern(id, daten) {
+    rezepte[id] = { ...daten };
+    if (!db || !uid) return Promise.resolve(false);
+    const ref = db.collection("data/users/" + uid).doc(id);
+    const kopie = { ...daten };
+    ketten[id] = (ketten[id] || Promise.resolve()).then(() => ref.set(kopie)).then(() => true)
+      .catch((e) => { hinweis(e?.code === "quota_exceeded" ? "Der Speicher ist voll. Lösch ein altes Rezept oder ein Foto." : "Speichern hat nicht geklappt. Prüf deine Internetverbindung."); return false; });
+    return ketten[id];
+  }
+  function loeschen(id) {
+    delete rezepte[id];
+    if (!db || !uid) return;
+    const ref = db.collection("data/users/" + uid).doc(id);
+    ketten[id] = (ketten[id] || Promise.resolve()).then(() => ref.delete()).catch(() => {});
+  }
+  // Kleine Änderungen (Haken, Portionen) gesammelt speichern
+  const spaeter = {};
+  function merken(id) { clearTimeout(spaeter[id]); spaeter[id] = setTimeout(() => rezepte[id] && speichern(id, rezepte[id]), 500); }
+
+  let hinweisText = "";
+  function hinweis(t) { hinweisText = t || ""; const n = $("#notice"); if (n) { n.textContent = hinweisText; n.hidden = !hinweisText; } }
+  const notiz = () => `<p class="notice" id="notice"${hinweisText ? "" : " hidden"}>${esc(hinweisText)}</p>`;
+
+  /* ===================== Zutaten, Schritte, Mengen ===================== */
+  const EINHEIT = "g|kg|ml|l|EL|TL|Esslöffel|Teelöffel|Prisen?|Dosen?|Packungen?|Pck\\.?|Becher|Bund|Zehen?|Scheiben?|Stück|Stk\\.?|Gläser|Glas|cm|Tassen?|Handvoll|Messerspitzen?";
+  const ZEILE = new RegExp(`^\\s*((?:ca\\.\\s*)?(?:\\d+(?:[.,]\\d+)?|[½¼¾])(?:\\s*[½¼¾])?)\\s*(?:(${EINHEIT})\\.?\\s+)?(.+)$`, "i");
+  // Nur als Notlösung, wenn Claude nicht helfen kann: eigene Zeilen ohne Schätzung übernehmen
+  function zeilenAlsListe(text) {
+    return String(text || "").split(/\n+/).map((z) => z.replace(/^\s*[-•*]\s*/, "").trim()).filter(Boolean).map((z) => {
+      const m = z.match(ZEILE);
+      return { b: "sonst", m: m ? (m[1] + (m[2] ? " " + m[2] : "")).trim() : "", n: m ? m[3].trim() : z, ca: false };
+    });
+  }
+  const ZEIT = /(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*(\d+(?:[.,]\d+)?))?\s*(Minuten|Minute|Min\.?|min|Stunden|Stunde|Std\.?)(?![a-zäöü])/i;
+  function schrittInfo(text) {
+    const m = String(text).match(ZEIT);
+    if (!m) return { html: esc(text), min: null };
+    const zahl = parseFloat((m[2] || m[1]).replace(",", "."));
+    const min = Math.min(/std|stunde/i.test(m[3]) ? zahl * 60 : zahl, 600);
+    const i = text.indexOf(m[0]);
+    return { html: esc(text.slice(0, i)) + "<b>" + esc(m[0]) + "</b>" + esc(text.slice(i + m[0].length)), min };
+  }
+  // Mengen umrechnen: alle Zahlen in einer Mengenangabe mal Faktor
+  const FRAC = { "½": 0.5, "¼": 0.25, "¾": 0.75 };
+  function zahlText(v) {
+    const g = Math.floor(v), r = Math.round((v - g) * 100) / 100;
+    if (r === 0) return String(g);
+    if (r === 0.5) return (g || "") + "½"; if (r === 0.25) return (g || "") + "¼"; if (r === 0.75) return (g || "") + "¾";
+    return String(Math.round(v * 10) / 10).replace(".", ",");
+  }
+  const MEHRZAHL = { Dose: "Dosen", Packung: "Packungen", Zehe: "Zehen", Scheibe: "Scheiben", Rolle: "Rollen", Kugel: "Kugeln", Tüte: "Tüten", Tasse: "Tassen", Prise: "Prisen", Glas: "Gläser" };
+  function mengeUmrechnen(menge, f) {
+    if (f === 1 || !menge) return menge;
+    const neu = mengeRechnen(menge, f);
+    const erste = parseFloat((neu.match(/\d+(?:,\d+)?/) || ["0"])[0].replace(",", ".")) + (/[½¼¾]/.test(neu) && /\d/.test(neu) ? 0.5 : 0);
+    return erste > 1 ? neu.replace(/\b(Dose|Packung|Zehe|Scheibe|Rolle|Kugel|Tüte|Tasse|Prise|Glas)\b/, (w) => MEHRZAHL[w]) : neu;
+  }
+  function mengeRechnen(menge, f) {
+    return menge.replace(/(\d+(?:,\d+)?)\s?([½¼¾])?|([½¼¾])/g, (all, n, fr, nurFr, pos, s) => {
+      let v = nurFr ? FRAC[nurFr] : parseFloat(n.replace(",", ".")) + (fr ? FRAC[fr] : 0);
+      if (isNaN(v)) return all;
+      const danach = s.slice(pos + all.length).trim();
+      v *= f;
+      if (/^(g|ml)\b/.test(danach)) v = v >= 100 ? Math.round(v / 10) * 10 : v >= 20 ? Math.round(v / 5) * 5 : Math.max(1, Math.round(v));
+      else if (/^(kg|l)\b/.test(danach)) v = Math.max(0.1, Math.round(v * 10) / 10);
+      else v = Math.max(0.5, Math.round(v * 2) / 2);
+      return zahlText(v) + (all.endsWith(" ") ? " " : "");
+    });
+  }
+
+  /* ===================== Claude: Einkaufsliste + kcal schätzen ===================== */
+  const signatur = (r) => JSON.stringify([r.zutatenText || "", r.schritte || [], r.basis || 3, r.name || ""]);
+  const versucht = new Set(); // pro Seitenaufruf nur ein Versuch je Rezeptstand, nie in einer Schleife
+  async function listeSchaetzen(id) {
+    const r = rezepte[id];
+    if (!r || !sample || schaetztGerade.has(id)) return;
+    const k = id + signatur(r);
+    if (versucht.has(k)) return;
+    versucht.add(k);
+    schaetztGerade.add(id); zeichnen();
+    const prompt =
+      `Ich habe ein eigenes Rezept für ${r.basis || 3} Portionen. Erstelle daraus die Einkaufsliste und schätze die Kalorien pro Portion.\n\n` +
+      `Rezeptname: ${r.name}\n` + (r.kurz ? `Beschreibung: ${r.kurz}\n` : "") +
+      `\nMeine Zutatenliste (kann leer oder unvollständig sein, Mengen können fehlen):\n${r.zutatenText || "(leer)"}\n` +
+      `\nSchritte:\n${(r.schritte || []).map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\n` +
+      `Regeln: Übernimm alle Zutaten aus meiner Liste mit genau meiner Menge. Fehlt eine Menge, schätze sie für ${r.basis || 3} Portionen und schreibe "ca." davor. ` +
+      `Ergänze Zutaten, die in den Schritten vorkommen, aber auf meiner Liste fehlen, ebenfalls mit "ca."-Menge. Wasser lässt du weg. ` +
+      `Ordne jede Zutat genau einem Bereich zu: obst (Obst, Gemüse, frische Kräuter), brot, fleisch (Fleisch, Wurst, Fisch), kuehl (Milchprodukte, Eier, Käse, Kühlregal), ` +
+      `trocken (Nudeln, Reis, Hülsenfrüchte, Dosen), gewuerz (Gewürze, Soßen, Öl, Essig, Brühe), backen (Mehl, Zucker, Backzutaten, Süßes, Nüsse), asia, getraenke, tk (Tiefkühl), sonst.\n` +
+      `Antworte nur mit JSON: {"zutaten": [{"bereich": "obst", "menge": "ca. 2", "name": "Zwiebeln", "geschaetzt": true}], "kcal_pro_portion": 520}`;
+    try {
+      const a = await sample.json(prompt);
+      const liste = Array.isArray(a?.zutaten) ? a.zutaten.filter((z) => z && z.name).slice(0, 60).map((z) => ({
+        b: BEREICHE[z.bereich] ? z.bereich : "sonst", m: String(z.menge || "").slice(0, 40), n: String(z.name).slice(0, 80), ca: !!z.geschaetzt || /^ca\./i.test(String(z.menge || "")),
+      })) : [];
+      const kc = Math.round(Number(a?.kcal_pro_portion));
+      const neu = rezepte[id];
+      if (neu) {
+        neu.liste = liste.length ? liste : zeilenAlsListe(neu.zutatenText);
+        neu.kcalCa = Number.isFinite(kc) && kc > 0 && kc < 5000 ? kc : null;
+        neu.listeFuer = signatur(neu);
+        neu.haken = [];
+        await speichern(id, neu);
+      }
+    } catch (e) {
+      const neu = rezepte[id];
+      if (neu && !neu.liste) { neu.liste = zeilenAlsListe(neu.zutatenText); speichern(id, neu); }
+      hinweis(e?.code === "not_granted" ? "Ohne Erlaubnis kann Claude die Einkaufsliste nicht erstellen. Deine eigenen Zutaten stehen trotzdem drin."
+        : e?.code === "rate_limited" ? "Dein Claude-Limit ist gerade erreicht. Die Einkaufsliste wird beim nächsten Öffnen erstellt."
+        : "Die Einkaufsliste konnte gerade nicht erstellt werden. Sie wird beim nächsten Öffnen des Rezepts nochmal versucht.");
+    } finally { schaetztGerade.delete(id); zeichnen(); }
+  }
+
+  /* ===================== Ansichten ===================== */
+  function zeigen(name, id) { ansicht = { name, id }; zeichnen(); window.scrollTo(0, 0); }
+  function bildHtml(r, cls = "") { return r.bild && /^data:image\//.test(r.bild) ? `<img src="${esc(r.bild)}" alt="" class="${cls}">` : TELLER; }
+  const kcalText = (r) => r.kcal != null ? `${r.kcal}` : r.kcalCa != null ? `ca. ${r.kcalCa}` : "–";
+
+  function zeichnen() {
+    if (document.activeElement?.closest?.(".form")) return; // beim Tippen im Editor nicht neu aufbauen
+    if (ansicht.name === "edit") return; // Editor baut sich selbst auf
+    if (ansicht.name === "rezept") return rezeptAnsicht();
+    if (ansicht.name === "kochen") return kochAnsicht();
+    listenAnsicht();
+  }
+
+  /* ---------- Übersicht ---------- */
+  function listenAnsicht() {
+    const liste = Object.entries(rezepte).map(([id, r]) => ({ id, ...r }))
+      .filter((r) => filter === "alle" || r.typ === filter)
+      .sort((a, b) => (b.geaendert || 0) - (a.geaendert || 0));
+    app.innerHTML = `
+      <header class="top"><h1>Meine Rezepte</h1><a class="pill" href="${MISO}" target="_blank" rel="noopener">← Alle Rezepte</a></header>
+      ${notiz()}
+      <div class="seg" role="group" aria-label="Kategorie">
+        ${[["alle", "Alles"], ...Object.entries(TYPEN)].map(([k, n]) => `<button type="button" data-filter="${k}" aria-pressed="${filter === k}">${n}</button>`).join("")}
+      </div>
+      <section class="grid">
+        <button class="card add" type="button" data-neu>
+          <div class="pic"><span class="plus" aria-hidden="true">+</span></div>
+          <div class="body"><div class="kicker">Neu</div><h3>Eigenes Rezept</h3><p class="kurz">Tippe hier, um ein neues Rezept anzulegen.</p><div class="meta">&nbsp;</div></div>
+        </button>
+        ${liste.map((r) => `<button class="card ${r.entwurf ? "entwurf" : ""}" type="button" data-oeffnen="${esc(r.id)}">
+            <div class="pic">${bildHtml(r)}${r.entwurf ? `<span class="tag">Entwurf</span>` : ""}</div>
+            <div class="body"><div class="kicker">${TYPEN[r.typ] || "Ohne Kategorie"}</div>
+              <h3>${esc(r.name || "Rezept ohne Namen")}</h3><p class="kurz">${esc(r.kurz || "")}</p>
+              <div class="meta"><span>⏱ ${r.zeit ?? "–"} Min.</span><span>🔥 ${kcalText(r)} kcal</span></div></div>
+          </button>`).join("")}
+        ${!geladen && db ? `<p class="leer">Deine Rezepte werden geladen …</p>` : ""}
+      </section>`;
+  }
+
+  /* ---------- Editor ---------- */
+  function editor(id) {
+    ansicht = { name: "edit", id };
+    const alt = id ? rezepte[id] : null;
+    const r = alt ? { ...alt } : { typ: "", basis: 3, schritte: [] };
+    const neueId = id || "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    app.innerHTML = `
+      <header class="top"><button class="round" type="button" data-zur-liste aria-label="Zurück">${ICON_BACK}</button><h2>${alt ? "Rezept bearbeiten" : "Neues Rezept"}</h2></header>
+      ${notiz()}
+      <form class="form" id="form" novalidate>
+        <button class="photo" type="button" id="foto" aria-label="Foto hinzufügen oder ändern"></button>
+        <label class="label" for="f-name">Name</label>
+        <input class="field" id="f-name" maxlength="80" placeholder="z. B. Omas Linsensuppe" value="${esc(r.name)}">
+        <label class="label" for="f-kurz">Kurzbeschreibung</label>
+        <input class="field" id="f-kurz" maxlength="140" placeholder="Ein Satz, worauf man sich freuen kann" value="${esc(r.kurz)}">
+        <span class="label" id="f-typ-l">Kategorie</span>
+        <div class="seg three" id="f-typ" role="group" aria-labelledby="f-typ-l">
+          ${Object.entries(TYPEN).map(([k, n]) => `<button type="button" data-typ="${k}" aria-pressed="${r.typ === k}">${n}</button>`).join("")}
+        </div>
+        <div class="row3">
+          <div><label class="label" for="f-zeit">Zeit (Min.)</label><input class="field" id="f-zeit" type="number" inputmode="numeric" min="1" max="600" value="${r.zeit ?? ""}"></div>
+          <div><label class="label" for="f-kcal">kcal / Portion</label><input class="field" id="f-kcal" type="number" inputmode="numeric" min="0" max="5000" placeholder="optional" value="${r.kcal ?? ""}"></div>
+          <div><label class="label" for="f-basis">Portionen</label><input class="field" id="f-basis" type="number" inputmode="numeric" min="1" max="12" value="${r.basis || 3}"></div>
+        </div>
+        <label class="label" for="f-zutaten">Einkaufsliste <span class="opt">optional</span></label>
+        <textarea class="field" id="f-zutaten" rows="6" placeholder="Eine Zutat pro Zeile, z. B.&#10;200 g Rote Linsen&#10;1 Dose Kokosmilch&#10;Zwiebeln">${esc(r.zutatenText)}</textarea>
+        <p class="tip">Du musst hier nichts eintragen: Die Einkaufsliste wird automatisch aus deinen Schritten erstellt. Fehlende Mengen werden mit „ca.“ geschätzt, die kcal pro Portion auch.</p>
+        <span class="label">Schritte</span>
+        <ol class="steps" id="steps"></ol>
+        <button class="add-step" type="button" id="add-step"><span aria-hidden="true">+</span> Schritt hinzufügen</button>
+        <p class="tip">Zeitangaben wie „15 Minuten“ werden im Kochmodus automatisch zu einem Timer.</p>
+        <p class="error" id="fehler" hidden></p>
+        <div class="actions">
+          <button class="btn btn-ghost" type="button" id="entwurf">Als Entwurf speichern</button>
+          <button class="btn btn-main" type="submit">Speichern</button>
+        </div>
+        ${alt ? `<button class="btn-del" type="button" id="loeschen">Rezept löschen</button>` : ""}
+      </form>`;
+
+    const foto = () => { $("#foto").innerHTML = r.bild ? `<img src="${esc(r.bild)}" alt=""><span class="chip">Foto ändern</span>` : `<span class="plus" aria-hidden="true">+</span><span>Foto hinzufügen (optional)</span>`; };
+    foto();
+    $("#foto").onclick = () => { const i = $("#foto-in"); i.onchange = async () => { const f = i.files?.[0]; i.value = ""; if (!f) return; try { r.bild = await fotoKlein(f); foto(); } catch { fehler("Dieses Foto konnte nicht gelesen werden. Nimm bitte ein anderes."); } }; i.click(); };
+
+    $("#f-typ").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-typ]"); if (!b) return;
+      r.typ = r.typ === b.dataset.typ ? "" : b.dataset.typ;
+      app.querySelectorAll("#f-typ [data-typ]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.typ === r.typ));
+    });
+
+    const box = $("#steps");
+    const hoehe = (t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
+    const nummern = () => { const li = [...box.children]; li.forEach((x, i) => { x.querySelector(".nr").textContent = i + 1; x.querySelector("textarea").setAttribute("aria-label", `Schritt ${i + 1}`); x.querySelector(".x").hidden = li.length === 1; }); };
+    const feld = (text = "", fokus = false) => {
+      const li = document.createElement("li"); li.className = "step";
+      li.innerHTML = `<span class="nr" aria-hidden="true"></span><textarea class="field" rows="2" placeholder="Was ist in diesem Schritt zu tun?"></textarea><button class="x" type="button" aria-label="Schritt entfernen">×</button>`;
+      const t = li.querySelector("textarea"); t.value = text; t.addEventListener("input", () => hoehe(t));
+      li.querySelector(".x").onclick = () => { li.remove(); nummern(); };
+      box.append(li); nummern(); requestAnimationFrame(() => hoehe(t)); if (fokus) t.focus();
+    };
+    ((r.schritte || []).length ? r.schritte : [""]).forEach((s) => feld(s));
+    $("#add-step").onclick = () => feld("", true);
+
+    const fehler = (t) => { const p = $("#fehler"); p.textContent = t || ""; p.hidden = !t; if (t) p.scrollIntoView({ behavior: "smooth", block: "center" }); };
+    const zahl = (v, min, max) => { const n = Math.round(Number(v)); return v !== "" && Number.isFinite(n) && n >= min && n <= max ? n : null; };
+    const sammeln = () => {
+      r.name = $("#f-name").value.trim(); r.kurz = $("#f-kurz").value.trim();
+      r.zeit = zahl($("#f-zeit").value, 1, 600); r.kcal = zahl($("#f-kcal").value, 0, 5000); r.basis = zahl($("#f-basis").value, 1, 12) || 3;
+      r.zutatenText = $("#f-zutaten").value.trim();
+      r.schritte = [...box.querySelectorAll("textarea")].map((t) => t.value.replace(/\s*\n+\s*/g, " ").trim()).filter(Boolean);
+      r.geaendert = Date.now();
+    };
+    const fertigMachen = async (entwurf) => {
+      if (!db || !uid) return fehler("Zum Speichern musst du bei Claude angemeldet sein.");
+      r.entwurf = entwurf;
+      if (!entwurf && r.listeFuer !== signatur(r)) { r.liste = r.liste || null; } // wird gleich neu erstellt
+      const ok = await speichern(neueId, r);
+      if (!ok) return;
+      document.activeElement?.blur();
+      if (entwurf) return zeigen("liste");
+      zeigen("rezept", neueId);
+      if (rezepte[neueId].listeFuer !== signatur(rezepte[neueId])) listeSchaetzen(neueId);
+    };
+    $("#entwurf").onclick = () => { sammeln(); fertigMachen(true); };
+    $("#form").addEventListener("submit", (e) => {
+      e.preventDefault(); sammeln();
+      const fehlt = [];
+      if (!r.name) fehlt.push("einen Namen");
+      if (!r.typ) fehlt.push("eine Kategorie");
+      if (!r.schritte.length) fehlt.push("mindestens einen Schritt");
+      if (fehlt.length) return fehler(`Zum Speichern fehlt noch ${fehlt.join(", ").replace(/, ([^,]*)$/, " und $1")}. Du kannst es auch als Entwurf speichern.`);
+      fertigMachen(false);
+    });
+    $("#loeschen")?.addEventListener("click", async () => {
+      if (!(await fragen("Rezept löschen?", `„${r.name || "Rezept ohne Namen"}“ wird endgültig gelöscht.`, "Löschen"))) return;
+      loeschen(id); document.activeElement?.blur(); zeigen("liste");
+    });
+  }
+
+  async function fotoKlein(file) {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.74);
+  }
+
+  /* ---------- Rezeptseite ---------- */
+  function rezeptAnsicht() {
+    const id = ansicht.id, r = rezepte[id];
+    if (!r) return zeigen("liste");
+    // Liste fehlt oder ist veraltet → Claude fragen
+    if (!r.entwurf && r.listeFuer !== signatur(r) && sample && !schaetztGerade.has(id)) setTimeout(() => listeSchaetzen(id), 0);
+    const p = r.portionen || r.basis || 3, f = p / (r.basis || 3);
+    const liste = r.liste || [];
+    const haken = new Set(r.haken || []);
+    const gruppen = {};
+    liste.forEach((z, i) => (gruppen[z.b] ||= []).push({ ...z, i }));
+    const zeile = (z) => {
+      const m = mengeUmrechnen(z.m, f);
+      const mHtml = m ? (/^ca\./i.test(m) ? `<span class="ca">${esc(m)}</span>` : `<b>${esc(m)}</b>`) : "";
+      return `<label class="check"><input type="checkbox" data-haken="${z.i}"${haken.has(z.i) ? " checked" : ""}><span class="bx"></span><span class="txt">${mHtml} ${esc(z.n)}</span></label>`;
+    };
+    const anzahl = liste.length, erledigt = liste.filter((_, i) => haken.has(i)).length;
+    app.innerHTML = `
+      <div class="hero">${bildHtml(r)}<button class="round" type="button" data-zur-liste aria-label="Zurück">${ICON_BACK}</button></div>
+      <div class="rezept">
+        <div class="title-kick">Mein Rezept · ${TYPEN[r.typ] || ""}</div>
+        <h2>${esc(r.name)}</h2>
+        ${r.kurz ? `<p class="desc">${esc(r.kurz)}</p>` : ""}
+      </div>
+      ${notiz()}
+      <div class="stats">
+        <div class="stat"><b>${r.zeit ?? "–"} Min.</b><small>Zeit</small></div>
+        <div class="stat"><b>${kcalText(r)}</b><small>kcal pro Portion</small></div>
+        <div class="stat"><div class="stepper"><button type="button" data-port="-1" aria-label="Eine Portion weniger">−</button><b>${p}</b><button type="button" data-port="1" aria-label="Eine Portion mehr">+</button></div><small>Portionen</small></div>
+      </div>
+      <section class="box">
+        <h3>Einkaufsliste</h3>
+        ${schaetztGerade.has(id) ? `<div class="loading"><span class="dot3"></span>Claude erstellt deine Einkaufsliste …</div>` : ""}
+        <div class="progress"${anzahl ? "" : " hidden"}><div class="bar"><i style="width:${anzahl ? (erledigt / anzahl) * 100 : 0}%"></i></div><span>${erledigt} von ${anzahl} im Korb</span></div>
+        ${Object.keys(BEREICHE).filter((b) => gruppen[b]).map((b) => `<div class="group"><h4>${BEREICHE[b]}</h4>${gruppen[b].map(zeile).join("")}</div>`).join("")}
+        ${!anzahl && !schaetztGerade.has(id) ? `<p class="tip">Noch keine Einkaufsliste.${sample ? "" : " Sie wird erstellt, sobald Claude hier helfen darf."}</p>` : ""}
+        ${anzahl && liste.some((z) => z.ca) ? `<p class="tip">Mengen mit „ca.“ hat Claude geschätzt.</p>` : ""}
+        ${anzahl && erledigt === anzahl ? `<div class="done">Alles im Korb – ab nach Hause!</div>` : ""}
+      </section>
+      <button class="btn btn-main" type="button" data-kochen>Jetzt kochen →</button>
+      <button class="btn btn-ghost" type="button" data-bearbeiten>Rezept bearbeiten</button>`;
+  }
+
+  /* ---------- Kochmodus ---------- */
+  const T = {}; // Timer: key -> {orig, dur, acc, run, ring}
+  function kochAnsicht() {
+    const id = ansicht.id, r = rezepte[id];
+    if (!r) return zeigen("liste");
+    const fertig = new Set(r.kochHaken || []);
+    const schritte = r.schritte || [];
+    let aktuell = schritte.findIndex((_, i) => !fertig.has(i));
+    app.innerHTML = `
+      <header class="top"><button class="round" type="button" data-zum-rezept aria-label="Zurück zum Rezept">${ICON_BACK}</button>
+        <h2>${esc(r.name)}</h2><span class="tlabel">${fertig.size}/${schritte.length}</span></header>
+      ${schritte.map((s, i) => {
+        const info = schrittInfo(s), key = id + ":" + i;
+        if (info.min && !T[key]) T[key] = { orig: Math.round(info.min * 60), dur: Math.round(info.min * 60), acc: 0, run: null, ring: false };
+        return `<div class="tile ${fertig.has(i) ? "fertig" : ""} ${i === aktuell ? "current" : ""}" data-schritt="${i}" role="button" tabindex="0" aria-pressed="${fertig.has(i)}">
+          <div class="thead"><span class="tnum">${i + 1}</span><span class="tlabel">Schritt ${i + 1} von ${schritte.length}${i === aktuell ? " · jetzt" : fertig.has(i) ? " · erledigt" : ""}</span></div>
+          <p class="ttext">${info.html}</p>
+          ${info.min ? `<div class="timer" data-timer="${key}"><div class="trow">
+              <button class="tbtn" type="button" data-t="minus" aria-label="weniger">−</button>
+              <button class="tmain" type="button" data-t="los"><span class="tico"></span><span class="tt"></span></button>
+              <button class="tbtn" type="button" data-t="plus" aria-label="mehr">+</button>
+              <button class="tbtn treset" type="button" data-t="reset" aria-label="Zurücksetzen" hidden>↺</button></div>
+            <div class="trec" hidden></div></div>` : ""}
+        </div>`;
+      }).join("")}
+      ${schritte.length && fertig.size === schritte.length ? `<div class="finish"><h3>Geschafft!</h3><p>Du hast ${esc(r.name)} gekocht. Guten Appetit!</p></div>` : ""}
+      <button class="btn btn-ghost" type="button" data-koch-reset>Alle Schritte zurücksetzen</button>`;
+    timerMalen();
+  }
+  const fmt = (s) => { s = Math.max(0, Math.ceil(s)); const m = Math.floor(s / 60); return m + ":" + String(s % 60).padStart(2, "0"); };
+  const gelaufen = (t) => t.acc + (t.run ? (Date.now() - t.run) / 1000 : 0);
+  function timerMalen() {
+    app.querySelectorAll("[data-timer]").forEach((el) => {
+      const t = T[el.dataset.timer]; if (!t) return;
+      const rest = t.dur - gelaufen(t);
+      el.classList.toggle("running", !!t.run); el.classList.toggle("ring", t.ring);
+      $(".tt", el).textContent = t.ring ? "Fertig! Stopp" : fmt(rest);
+      $(".tico", el).textContent = t.ring ? "⏰" : t.run ? "❚❚" : "▶";
+      $(".treset", el).hidden = !(t.run || t.acc > 0 || t.dur !== t.orig);
+      const rec = $(".trec", el); rec.hidden = t.dur === t.orig;
+      if (t.dur !== t.orig) { const r2 = t.orig - gelaufen(t); rec.textContent = r2 > 0 ? `Empfohlene Zeit: noch ${fmt(r2)}` : "Die empfohlene Zeit ist schon um"; }
+    });
+  }
+  let audio = null;
+  const piep = () => { if (!audio) return; [0, .18, .36].forEach((o) => { const os = audio.createOscillator(), g = audio.createGain(); os.frequency.value = 880; g.gain.setValueAtTime(.0001, audio.currentTime + o); g.gain.exponentialRampToValueAtTime(.35, audio.currentTime + o + .02); g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + o + .14); os.connect(g).connect(audio.destination); os.start(audio.currentTime + o); os.stop(audio.currentTime + o + .15); }); };
+  setInterval(() => {
+    let klingelt = false;
+    for (const t of Object.values(T)) {
+      if (t.run && t.dur - gelaufen(t) <= 0) { t.acc = t.dur; t.run = null; t.ring = true; navigator.vibrate?.([400, 200, 400]); }
+      if (t.ring) klingelt = true;
+    }
+    if (klingelt && Date.now() % 1600 < 260) piep();
+    if (ansicht.name === "kochen") timerMalen();
+  }, 250);
+  function timerKlick(knopf) {
+    const t = T[knopf.closest("[data-timer]").dataset.timer];
+    if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch {} }
+    audio?.resume?.();
+    const a = knopf.dataset.t, schritt = t.orig >= 300 ? 60 : 30;
+    if (a === "los") { if (t.ring) { t.ring = false; t.acc = 0; t.dur = t.orig; } else if (t.run) { t.acc = gelaufen(t); t.run = null; } else { if (t.dur - gelaufen(t) <= 0) t.acc = 0; t.run = Date.now(); } }
+    else if (a === "plus" || a === "minus") { t.dur = Math.max(Math.ceil(gelaufen(t)) + 1, schritt, t.dur + (a === "plus" ? 1 : -1) * schritt); t.ring = false; }
+    else { t.ring = false; t.run = null; t.acc = 0; t.dur = t.orig; }
+    timerMalen();
+  }
+
+  /* ---------- Konfetti ---------- */
+  function konfetti() {
+    $(".konfetti")?.remove();
+    const cv = document.createElement("canvas"); cv.className = "konfetti"; document.body.append(cv);
+    const ctx = cv.getContext("2d"), dpr = window.devicePixelRatio || 1, W = (cv.width = innerWidth * dpr), H = (cv.height = innerHeight * dpr);
+    const farben = ["#c4473f", "#2f5f8a", "#d98a1f", "#c25b7a", "#4f8a4a", "#6a5aa8", "#f2c94c", "#b5793a"];
+    const teile = Array.from({ length: 160 }, () => ({ x: Math.random() * W, y: -Math.random() * H * .7, w: (6 + Math.random() * 7) * dpr, h: (8 + Math.random() * 9) * dpr, vx: (Math.random() - .5) * 2.5 * dpr, vy: (2.5 + Math.random() * 3.5) * dpr, r: Math.random() * 3, vr: (Math.random() - .5) * .3, c: farben[Math.floor(Math.random() * farben.length)] }));
+    const start = performance.now();
+    (function bild(t) {
+      if (!cv.isConnected) return; ctx.clearRect(0, 0, W, H);
+      teile.forEach((p) => { p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vy += .025 * dpr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2))); ctx.restore(); });
+      if (t - start < 6000 && teile.some((p) => p.y < H + 40)) requestAnimationFrame(bild); else cv.remove();
+    })(start);
+  }
+
+  /* ---------- Rückfrage-Fenster ---------- */
+  function fragen(titel, text, ja) {
+    return new Promise((fertig) => {
+      const m = document.createElement("div"); m.className = "modal";
+      m.innerHTML = `<div class="dialog" role="alertdialog" aria-modal="true"><h3></h3><p></p><div class="actions"><button class="btn btn-ghost" data-a="0" type="button">Abbrechen</button><button class="btn rot" data-a="1" type="button"></button></div></div>`;
+      m.querySelector("h3").textContent = titel; m.querySelector("p").textContent = text; m.querySelector('[data-a="1"]').textContent = ja;
+      const zu = (w) => { m.remove(); fertig(w); };
+      m.addEventListener("click", (e) => { if (e.target === m) return zu(false); const b = e.target.closest("[data-a]"); if (b) zu(b.dataset.a === "1"); });
+      document.body.append(m); m.querySelector('[data-a="0"]').focus();
+    });
+  }
+
+  /* ===================== Bedienung ===================== */
+  let wake = null;
+  app.addEventListener("click", (e) => {
+    const t = e.target;
+    const f = t.closest("[data-filter]"); if (f) { filter = f.dataset.filter; return zeichnen(); }
+    if (t.closest("[data-neu]")) return editor(null);
+    const o = t.closest("[data-oeffnen]");
+    if (o) { const r = rezepte[o.dataset.oeffnen]; return r?.entwurf ? editor(o.dataset.oeffnen) : zeigen("rezept", o.dataset.oeffnen); }
+    if (t.closest("[data-zur-liste]")) { document.activeElement?.blur(); return zeigen("liste"); }
+    if (t.closest("[data-bearbeiten]")) return editor(ansicht.id);
+    if (t.closest("[data-kochen]")) { navigator.wakeLock?.request("screen").then((w) => (wake = w)).catch(() => {}); return zeigen("kochen", ansicht.id); }
+    if (t.closest("[data-zum-rezept]")) { wake?.release?.(); wake = null; return zeigen("rezept", ansicht.id); }
+    const port = t.closest("[data-port]");
+    if (port) { const r = rezepte[ansicht.id]; r.portionen = Math.min(12, Math.max(1, (r.portionen || r.basis || 3) + Number(port.dataset.port))); merken(ansicht.id); return zeichnen(); }
+    const tk = t.closest("[data-t]"); if (tk) return timerKlick(tk);
+    if (t.closest("[data-koch-reset]")) { const r = rezepte[ansicht.id]; r.kochHaken = []; merken(ansicht.id); return zeichnen(); }
+    const s = t.closest("[data-schritt]");
+    if (s && !t.closest(".timer")) {
+      const r = rezepte[ansicht.id], i = Number(s.dataset.schritt), set = new Set(r.kochHaken || []);
+      set.has(i) ? set.delete(i) : set.add(i);
+      r.kochHaken = [...set]; merken(ansicht.id); zeichnen();
+      if (set.size === (r.schritte || []).length && !set.has(-1)) konfetti();
+    }
+  });
+  app.addEventListener("keydown", (e) => { const s = e.target.closest?.("[data-schritt]"); if (s && (e.key === "Enter" || e.key === " ") && !e.target.closest(".timer")) { e.preventDefault(); s.click(); } });
+  app.addEventListener("change", (e) => {
+    const h = e.target.closest("[data-haken]"); if (!h) return;
+    const r = rezepte[ansicht.id], set = new Set(r.haken || []), i = Number(h.dataset.haken);
+    h.checked ? set.add(i) : set.delete(i);
+    r.haken = [...set]; merken(ansicht.id);
+    const alle = (r.liste || []).length; zeichnen();
+    if (h.checked && alle && set.size === alle) konfetti();
+  });
+
+  /* ===================== Start ===================== */
+  zeichnen();
+  if (!window.claude?.use) { hinweis("Öffne „Meine Rezepte“ über claude.ai, damit deine Rezepte gespeichert werden."); zeichnen(); return; }
+  (async () => {
+    const [d, u, s] = await Promise.all([claude.use("db"), claude.use("user"), claude.use("sample")]);
+    sample = s;
+    uid = u ? await u.id() : null;
+    if (!d || !uid) { hinweis("Melde dich bei Claude an, damit deine Rezepte gespeichert werden."); return zeichnen(); }
+    db = d; zeichnen();
+    const timer = setTimeout(() => hinweis("Deine Rezepte laden noch … Prüf deine Internetverbindung."), 10000);
+    db.collection("data/users/" + uid).onSnapshot((snap) => {
+      if (!snap.metadata.fromCache) { clearTimeout(timer); if (/laden noch/.test(hinweisText)) hinweis(""); }
+      const neu = {};
+      for (const doc of snap.docs) neu[doc.id] = { ...doc.data() };
+      rezepte = neu; geladen = true;
+      zeichnen();
+    }, () => { clearTimeout(timer); hinweis("Deine Rezepte konnten nicht geladen werden. Lade die Seite später neu."); });
+  })();
+})();
+</script>

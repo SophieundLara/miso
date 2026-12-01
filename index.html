@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Courgette&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5">
-  <link rel="stylesheet" href="cook.css?v=5">
-  <link rel="stylesheet" href="extra.css?v=5">
-  <link rel="stylesheet" href="eigene.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="cook.css?v=6">
+  <link rel="stylesheet" href="extra.css?v=6">
+  <link rel="stylesheet" href="eigene.css?v=6">
 </head>
 <body>
   <!-- Filter für Ersatz-Zeichnungen (falls ein Foto mal nicht lädt) -->
@@ -38,12 +38,12 @@
 
   <header class="top">
     <div class="topbar">
-      <button class="mode-btn" id="mode-btn" type="button" aria-pressed="false">
+      <a class="mode-btn" id="mode-btn" href="https://claude.ai/artifact/4xrT2F36E18WYJZBNU8dLf" target="_blank" rel="noopener" aria-label="Meine Rezepte auf claude.ai öffnen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M12 7v6M9 10h6"/>
         </svg>
         <span>Meine Rezepte</span>
-      </button>
+      </a>
       <a class="diary-btn" href="https://claude.ai/artifact/2uKHqTMg4rqnuWCPxU11WY" target="_blank" rel="noopener" aria-label="Essens-Tagebuch auf claude.ai öffnen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18"/><path d="M4 7h3M4 12h3M4 17h3"/><path d="M10 8h6M10 12h6"/>
@@ -64,11 +64,11 @@
   <!-- Leiste unten mit laufenden Timern -->
   <div class="tbar" id="tbar" hidden></div>
 
-  <script src="art.js?v=5"></script>
-  <script src="recipes.js?v=5"></script>
-  <script src="booster.js?v=5"></script>
-  <script src="eigene.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="art.js?v=6"></script>
+  <script src="recipes.js?v=6"></script>
+  <script src="booster.js?v=6"></script>
+  <script src="eigene.js?v=6"></script>
+  <script src="app.js?v=6"></script>
   <script>
     // App fürs Handy speichern (Service Worker), damit sie auch offline startet
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });

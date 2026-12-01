@@ -3,10 +3,12 @@
    der die App auf dem Handy speichert, damit sie auch ohne Internet
    startet. Bei jeder Änderung an der App VERSION hochzählen.
    =================================================================== */
-const VERSION = "miso-v3";
+const VERSION = "miso-v4";
+// Gleiche Nummer wie in index.html (?v=4), damit alle Dateien zusammenpassen
+const V = "?v=4";
 const DATEIEN = [
-  "./", "index.html", "style.css", "cook.css", "extra.css", "eigene.css",
-  "art.js", "recipes.js", "booster.js", "eigene.js", "app.js",
+  "./", "index.html",
+  ...["style.css", "cook.css", "extra.css", "eigene.css", "art.js", "recipes.js", "booster.js", "eigene.js", "app.js"].map((f) => f + V),
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
 ];
 
@@ -41,12 +43,16 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // App-Dateien: erst Internet (damit Updates ankommen), sonst gespeicherte Version
+  // App-Dateien: immer erst bei GitHub nachfragen ("no-cache" = Zwischenspeicher nicht blind benutzen),
+  // ohne Internet die gespeicherte Version
   if (url.origin === location.origin) {
+    const frisch = req.mode === "navigate"
+      ? new Request(req.url, { cache: "no-cache", credentials: "same-origin" })
+      : new Request(req, { cache: "no-cache" });
     e.respondWith(
-      fetch(req)
+      fetch(frisch)
         .then((res) => { const kopie = res.clone(); caches.open(VERSION).then((c) => c.put(req, kopie)); return res; })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match("index.html")))
+        .catch(async () => (await caches.match(req)) || (await caches.match(req, { ignoreSearch: true })) || caches.match("index.html"))
     );
   }
 });

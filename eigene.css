@@ -122,4 +122,3 @@
 .g-del { background: #c4473f; color: #fff; }
 .g-ok { background: var(--ink); color: var(--paper); }
 @media (prefers-reduced-motion: reduce) { .glass-modal, .glass-dialog { transition: none; } }
-.mode-btn { text-decoration: none; color: var(--ink); }

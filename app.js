@@ -16,8 +16,7 @@ const BASIS = 3; // Grundmenge in recipes.js = 3 Portionen
 
 // Filter: mehrere Länder gleichzeitig (leer = alle)
 const saved = store.get("miso-filter2", null);
-// „Meine Rezepte“ läuft jetzt auf claude.ai (Button oben links), hier immer alle Gerichte
-const state = { lands: saved?.lands || [], typ: saved?.typ || "alle", mode: "alle" };
+const state = { lands: saved?.lands || [], typ: saved?.typ || "alle", mode: saved?.mode || "alle" };
 const saveFilter = () => store.set("miso-filter2", state);
 
 const badges = (laeden) =>
@@ -146,7 +145,9 @@ const Boost = {
    Startseite: Länder (Mehrfachauswahl), Mahlzeit, Karten
    ================================================================= */
 function renderTabs() {
-  $("#tabs").hidden = false;
+  const eigen = state.mode === "eigene";
+  $("#mode-btn").setAttribute("aria-pressed", eigen);
+  $("#tabs").hidden = eigen;
   $("#tabs").innerHTML = Object.entries(LAENDER)
     .map(([k, v]) =>
       `<button class="tab" style="--c:${v.farbe}" aria-pressed="${state.lands.includes(k)}" data-land="${k}">${v.name}</button>`)
@@ -168,6 +169,13 @@ $("#tabs").addEventListener("click", (e) => {
 $("#tabs").addEventListener("wheel", (e) => {
   if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $("#tabs").scrollLeft += e.deltaY; e.preventDefault(); }
 }, { passive: false });
+
+// Oben links: zwischen allen Gerichten und „Meine Rezepte“ umschalten
+$("#mode-btn").addEventListener("click", () => {
+  state.mode = state.mode === "eigene" ? "alle" : "eigene";
+  saveFilter(); renderTabs(); renderGrid();
+  window.scrollTo({ top: 0 });
+});
 
 $("#filters").addEventListener("click", (e) => {
   const b = e.target.closest("[data-typ]");

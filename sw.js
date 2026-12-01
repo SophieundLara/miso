@@ -3,9 +3,9 @@
    der die App auf dem Handy speichert, damit sie auch ohne Internet
    startet. Bei jeder Änderung an der App VERSION hochzählen.
    =================================================================== */
-const VERSION = "miso-v6";
+const VERSION = "miso-v7";
 // Gleiche Nummer wie in index.html (?v=…), damit alle Dateien zusammenpassen
-const V = "?v=6";
+const V = "?v=7";
 const DATEIEN = [
   "./", "index.html",
   ...["style.css", "cook.css", "extra.css", "eigene.css", "art.js", "recipes.js", "booster.js", "eigene.js", "app.js"].map((f) => f + V),

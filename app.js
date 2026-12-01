@@ -10,12 +10,13 @@ const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
 };
-const find = (id) => REZEPTE.find((x) => x.id === id);
+const find = (id) => REZEPTE.find((x) => x.id === id) || Eigene.get(id);
+const landVon = (r) => LAENDER[r.land] || EIGEN_LAND;
 const BASIS = 3; // Grundmenge in recipes.js = 3 Portionen
 
 // Filter: mehrere Länder gleichzeitig (leer = alle)
 const saved = store.get("miso-filter2", null);
-const state = { lands: saved?.lands || [], typ: saved?.typ || "alle" };
+const state = { lands: saved?.lands || [], typ: saved?.typ || "alle", mode: saved?.mode || "alle" };
 const saveFilter = () => store.set("miso-filter2", state);
 
 const badges = (laeden) =>
@@ -23,7 +24,8 @@ const badges = (laeden) =>
 
 // Foto – und falls es nicht lädt, springt die Zeichnung ein
 const photo = (r, eager = false) =>
-  BILDER[r.id]
+  r.bild ? `<img src="${r.bild}" alt="" decoding="async">`
+  : BILDER[r.id]
     ? `<img src="${BILDER[r.id]}" alt="${r.name}" data-id="${r.id}" ${eager ? "" : 'loading="lazy"'} decoding="async">`
     : MisoArt.draw(r.id, r.art);
 
@@ -119,7 +121,7 @@ const Menge = (() => {
   return { text, zutat, schritt };
 })();
 
-const portionen = (id) => store.get("miso-port-" + id, BASIS);
+const portionen = (id) => store.get("miso-port-" + id, find(id)?.basis || BASIS);
 
 /* =================================================================
    Kalorien-Booster
@@ -143,6 +145,9 @@ const Boost = {
    Startseite: Länder (Mehrfachauswahl), Mahlzeit, Karten
    ================================================================= */
 function renderTabs() {
+  const eigen = state.mode === "eigene";
+  $("#mode-btn").setAttribute("aria-pressed", eigen);
+  $("#tabs").hidden = eigen;
   $("#tabs").innerHTML = Object.entries(LAENDER)
     .map(([k, v]) =>
       `<button class="tab" style="--c:${v.farbe}" aria-pressed="${state.lands.includes(k)}" data-land="${k}">${v.name}</button>`)
@@ -165,6 +170,13 @@ $("#tabs").addEventListener("wheel", (e) => {
   if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $("#tabs").scrollLeft += e.deltaY; e.preventDefault(); }
 }, { passive: false });
 
+// Oben links: zwischen allen Gerichten und „Meine Rezepte“ umschalten
+$("#mode-btn").addEventListener("click", () => {
+  state.mode = state.mode === "eigene" ? "alle" : "eigene";
+  saveFilter(); renderTabs(); renderGrid();
+  window.scrollTo({ top: 0 });
+});
+
 $("#filters").addEventListener("click", (e) => {
   const b = e.target.closest("[data-typ]");
   if (!b) return;
@@ -185,24 +197,39 @@ function mischen(list) {
   return out;
 }
 
+function karte(r) {
+  const l = landVon(r);
+  return `<a class="card ${r.entwurf ? "entwurf" : ""}" href="${r.entwurf ? "#edit/" : "#r/"}${r.id}" style="--c:${l.farbe}">
+    <div class="pic">${photo(r)}${r.entwurf ? `<span class="draft-tag">Entwurf</span>` : ""}</div>
+    <div class="body">
+      <div class="kicker">${l.name} · ${TYPEN[r.typ] || "Ohne Kategorie"}</div>
+      <h3>${r.name}</h3>
+      <p class="kurz">${r.kurz}</p>
+      <div class="meta"><span>⏱ ${r.zeit ?? "–"} Min.</span><span>🔥 ${r.kcal ?? "–"} kcal</span></div>
+      ${badges(r.laeden)}
+    </div>
+  </a>`;
+}
+
 function renderGrid() {
-  const list = mischen(REZEPTE.filter(
-    (r) => (!state.lands.length || state.lands.includes(r.land)) && (state.typ === "alle" || r.typ === state.typ)
-  ));
+  const passt = (r) => state.typ === "alle" || r.typ === state.typ;
+  if (state.mode === "eigene") {
+    // Erstes Feld: leere weiße Karte zum Anlegen, danach die eigenen Rezepte
+    const neu = `<a class="card add-card" href="#neu">
+      <div class="pic"><span class="add-plus" aria-hidden="true">+</span></div>
+      <div class="body">
+        <div class="kicker">Neu</div>
+        <h3>Eigenes Rezept</h3>
+        <p class="kurz">Tippe hier, um ein neues Rezept anzulegen.</p>
+        <div class="meta"><span>&nbsp;</span></div>
+      </div>
+    </a>`;
+    $("#grid").innerHTML = neu + Eigene.liste().filter(passt).map(karte).join("");
+    return;
+  }
+  const list = mischen(REZEPTE.filter((r) => (!state.lands.length || state.lands.includes(r.land)) && passt(r)));
   $("#grid").innerHTML = list.length
-    ? list.map((r) => {
-        const l = LAENDER[r.land];
-        return `<a class="card" href="#r/${r.id}" style="--c:${l.farbe}">
-          <div class="pic">${photo(r)}</div>
-          <div class="body">
-            <div class="kicker">${l.name} · ${TYPEN[r.typ]}</div>
-            <h3>${r.name}</h3>
-            <p class="kurz">${r.kurz}</p>
-            <div class="meta"><span>⏱ ${r.zeit} Min.</span><span>🔥 ${r.kcal} kcal</span></div>
-            ${badges(r.laeden)}
-          </div>
-        </a>`;
-      }).join("")
+    ? list.map(karte).join("")
     : `<p class="empty">Hier ist noch nichts – probier einen anderen Filter.</p>`;
 }
 
@@ -210,7 +237,7 @@ function renderGrid() {
    Rezeptseite mit Portionen, Boostern und Einkaufsliste
    ================================================================= */
 function renderDetail(r, d) {
-  const l = LAENDER[r.land];
+  const l = landVon(r);
   d.style.setProperty("--c", l.farbe);
   const boosts = Boost.liste(r.id);
 
@@ -222,7 +249,7 @@ function renderDetail(r, d) {
       <h2>${r.name}</h2>
       <p class="desc">${r.kurz}</p>
       <div class="stats">
-        <div class="stat"><b>${r.zeit} Min.</b><small>${r.aktiv < r.zeit ? `davon ${r.aktiv} aktiv` : "Zeit"}</small></div>
+        <div class="stat"><b>${r.zeit ?? "–"} Min.</b><small>${r.aktiv < r.zeit ? `davon ${r.aktiv} aktiv` : "Zeit"}</small></div>
         <div class="stat"><b id="kcal"></b><small>kcal pro Portion</small></div>
         <div class="stat stepper">
           <div class="step-row">
@@ -246,17 +273,18 @@ function renderDetail(r, d) {
         ${Object.keys(r.neu).length ? `<p class="tip"><span class="star">✦</span> neue Zutat – kurz erklärt</p>` : ""}
       </section>
 
-      <p class="gear-line"><b>Du brauchst:</b> ${r.ger.join(" · ")}</p>
+      ${r.ger.length ? `<p class="gear-line"><b>Du brauchst:</b> ${r.ger.join(" · ")}</p>` : ""}
       <a class="btn btn-cook" href="#k/${r.id}">Jetzt kochen <span aria-hidden="true">→</span></a>
+      ${r.eigen ? `<a class="btn btn-ghost" href="#edit/${r.id}">Rezept bearbeiten</a>` : ""}
     </div>
   </div>`;
 
   const key = "miso-shop-" + r.id;
 
   const drawList = () => {
-    const p = portionen(r.id), f = p / BASIS, an = Boost.an(r.id);
+    const p = portionen(r.id), f = p / (r.basis || BASIS), an = Boost.an(r.id);
     $("#pcount", d).textContent = p;
-    $("#kcal", d).textContent = Boost.kcal(r);
+    $("#kcal", d).textContent = r.kcal == null ? "–" : Boost.kcal(r);
     if (boosts.length) $("#boosts", d).innerHTML = boosts.map((b) => Boost.knopf(b, an.has(b.i))).join("");
 
     const groups = {};
@@ -308,11 +336,11 @@ function renderDetail(r, d) {
    Kochmodus: Bild oben, Schritte als Kacheln, ganze Kachel = erledigt
    ================================================================= */
 function renderCook(r, d) {
-  const l = LAENDER[r.land];
+  const l = landVon(r);
   d.style.setProperty("--c", l.farbe);
   const key = "miso-cook-" + r.id;
   const done = new Set(store.get(key, []).filter((k) => /^\d+$/.test(k)));
-  const p = portionen(r.id), f = p / BASIS;
+  const p = portionen(r.id), f = p / (r.basis || BASIS);
   const boosts = Boost.liste(r.id);
 
   // Schritt-Text inkl. eingeschalteter Booster (in Gold)
@@ -665,29 +693,32 @@ function route() {
   const m = location.hash.match(/^#([rk])\/(.+)$/);
   const r = m && find(m[2]);
   const diary = location.hash === "#tagebuch";
+  const ed = location.hash === "#neu" ? { id: null } : location.hash.match(/^#edit\/(.+)$/) ? { id: location.hash.slice(6) } : null;
   const d = $("#detail");
-  if (r || diary) {
+  if (r || diary || ed) {
     if (d.hidden) scrollPos = window.scrollY;
     // altes Element ersetzen, damit keine doppelten Event-Listener entstehen
     const fresh = d.cloneNode(false);
     d.replaceWith(fresh);
-    fresh.className = "detail" + (diary ? " diary" : m[1] === "k" ? " cook" : "");
+    fresh.className = "detail" + (diary ? " diary" : ed ? " editor" : m[1] === "k" ? " cook" : "");
     if (diary) renderDiary(fresh);
+    else if (ed) Eigene.renderEditor(ed.id, fresh);
     else (m[1] === "k" ? renderCook : renderDetail)(r, fresh);
     fresh.hidden = false;
     fresh.scrollTop = 0;
     document.body.style.overflow = "hidden";
-    if (diary || m[1] !== "k") keepAwake(false);
+    if (diary || ed || m[1] !== "k") keepAwake(false);
   } else {
     d.hidden = true;
     document.body.style.overflow = "";
+    renderGrid(); // eigene Rezepte könnten sich geändert haben
     window.scrollTo(0, scrollPos);
     keepAwake(false);
   }
 }
 window.addEventListener("hashchange", route);
 document.addEventListener("keydown", (e) => {
-  if (e.key !== "Escape" || e.target.closest("input")) return;
+  if (e.key !== "Escape" || e.target.closest("input, textarea") || $(".glass-modal")) return;
   const m = location.hash.match(/^#k\/(.+)$/);
   location.hash = m ? "#r/" + m[1] : "";
 });

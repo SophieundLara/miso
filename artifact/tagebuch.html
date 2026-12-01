@@ -141,7 +141,29 @@
   .circle { width: 38px; height: 38px; }
   .circle svg { width: 18px; height: 18px; }
   .frage { margin: 2px 0 0; font-size: 12.5px; font-weight: 600; color: var(--accent); }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  /* Löschen-Fenster: durchscheinend, mittig */
+  .modal {
+    position: fixed; inset: 0; z-index: 30; display: grid; place-items: center;
+    padding: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
+    background: rgba(20, 16, 12, .22);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    opacity: 0; transition: opacity .18s;
+  }
+  .modal.show { opacity: 1; }
+  .dialog {
+    width: min(320px, 100%); padding: 22px 20px 16px; border-radius: 26px; text-align: center;
+    background: color-mix(in srgb, var(--card) 68%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #ffffff 45%, transparent), 0 18px 50px rgba(0, 0, 0, .22);
+    transform: scale(.94); transition: transform .2s;
+  }
+  .modal.show .dialog { transform: scale(1); }
+  .dialog h3 { margin: 0 0 4px; font-size: 18px; }
+  .dialog p { margin: 0 0 18px; font-size: 14px; color: var(--soft); overflow-wrap: anywhere; }
+  .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dlg-btn { height: 46px; border-radius: 999px; font-weight: 700; font-size: 15px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .dlg-del { background: var(--accent); color: #ffffff; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 
 <div class="app">
@@ -165,8 +187,7 @@
       </div>
       <input class="field" id="note" type="text" placeholder="Notiz zum Foto (optional), z. B. „halbe Portion“" autocomplete="off" maxlength="200">
       <div class="row">
-        <label class="time-label" for="time">Uhrzeit</label>
-        <input class="field time-field" id="time" type="time" required>
+        <input class="field time-field" id="time" type="time" required aria-label="Uhrzeit">
         <span class="grow"></span>
         <button class="send" id="send" type="submit" aria-label="Eintragen">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -179,6 +200,17 @@
   <div class="days" id="days" aria-label="Tagesseiten"></div>
 
   <input type="file" id="in-foto" accept="image/*" hidden>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-name">
+    <h3 id="modal-title">Eintrag löschen?</h3>
+    <p id="modal-name"></p>
+    <div class="dialog-actions">
+      <button class="dlg-btn" id="modal-nein" type="button">Abbrechen</button>
+      <button class="dlg-btn dlg-del" id="modal-ja" type="button">Löschen</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -263,13 +295,10 @@
     const kc = ed === "kcal"
       ? form("kcal", `<input class="kcal-input" id="e-feld" type="number" inputmode="numeric" min="0" max="10000" value="${e.kcal ?? ""}" aria-label="Kalorien"><div class="mini">${knoepfe}</div>`, "kc-form")
       : `<button class="tap kcal ${e.kcal == null ? "leer" : ""}" type="button" data-open="${id}" data-feld="kcal" aria-label="Kalorien ändern">${e.kcal == null ? "– kcal" : zahl(e.kcal) + " kcal"}</button>`;
-    const frage = ed === "del" ? `<div class="del-ask"><span>Eintrag löschen?</span>
-      <button class="circle" type="button" data-del-ok="${id}" data-day="${k}" aria-label="Ja, löschen">${ICON_OK}</button>
-      <button class="circle" type="button" data-cancel aria-label="Nein, behalten">${ICON_NEIN}</button></div>` : "";
     return `<li class="entry">
-      <div class="main">${zeit}${was}${sub ? `<div class="sub">${sub}</div>` : ""}${frage}</div>
+      <div class="main">${zeit}${was}${sub ? `<div class="sub">${sub}</div>` : ""}</div>
       <div class="side">${kc}${e.thumb ? `<img class="thumb" src="${esc(e.thumb)}" alt="">` : ""}
-        <button class="trash" type="button" data-open="${id}" data-feld="del" aria-label="Eintrag löschen">${ICON_MUELL}</button></div>
+        <button class="trash" type="button" data-trash="${id}" data-day="${k}" aria-label="Eintrag löschen">${ICON_MUELL}</button></div>
     </li>`;
   }
   function wartenHtml(p) {
@@ -450,13 +479,39 @@
       return;
     }
     if (e.target.closest("[data-cancel]")) return schliessen();
-    const weg = e.target.closest("[data-del-ok]");
-    if (weg) {
-      const k = weg.dataset.day;
-      tage[k] = (tage[k] || []).filter((x) => x.id !== weg.dataset.delOk);
-      speichern(k); schliessen();
+    const muell = e.target.closest("[data-trash]");
+    if (muell) {
+      if (offen) schliessen();
+      const k = muell.dataset.day, eintrag = (tage[k] || []).find((x) => x.id === muell.dataset.trash);
+      if (eintrag) loeschenFragen(k, eintrag);
     }
   });
+
+  /* ---------- Löschen-Fenster in der Mitte ---------- */
+  let zuLoeschen = null;
+  function loeschenFragen(k, eintrag) {
+    zuLoeschen = { k, id: eintrag.id };
+    $("#modal-name").textContent = `${eintrag.t} · ${eintrag.text}`;
+    $("#modal").hidden = false;
+    requestAnimationFrame(() => $("#modal").classList.add("show"));
+    $("#modal-nein").focus();
+  }
+  function modalZu() {
+    zuLoeschen = null;
+    $("#modal").classList.remove("show");
+    $("#modal").hidden = true;
+  }
+  $("#modal-nein").onclick = modalZu;
+  $("#modal-ja").onclick = () => {
+    if (zuLoeschen) {
+      const { k, id } = zuLoeschen;
+      tage[k] = (tage[k] || []).filter((x) => x.id !== id);
+      speichern(k); zeichnen();
+    }
+    modalZu();
+  };
+  $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") modalZu(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#modal").hidden) modalZu(); });
   $("#days").addEventListener("submit", (e) => {
     const f = e.target.closest("[data-save]");
     if (!f) return;

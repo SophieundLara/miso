@@ -299,8 +299,10 @@ function renderDetail(r, d) {
         <span class="txt"><span class="name"><span class="amt">${menge}</span> ${name}${info ? ' <span class="star" title="Neu für dich">✦</span>' : ""}${gold ? ' <span class="gold-tag">Booster</span>' : ""}</span>
         ${info ? `<span class="note">${info}</span>` : ""}</span></label>`;
     };
-    $("#shoplist", d).innerHTML = Object.keys(BEREICHE).filter((g) => groups[g])
-      .map((g) => `<div class="group"><h4>${BEREICHE[g]}</h4>${groups[g].map(item).join("")}</div>`).join("");
+    $("#shoplist", d).innerHTML = Object.keys(groups).length
+      ? Object.keys(BEREICHE).filter((g) => groups[g])
+        .map((g) => `<div class="group"><h4>${BEREICHE[g]}</h4>${groups[g].map(item).join("")}</div>`).join("")
+      : `<p class="tip">Für dieses Rezept gibt es noch keine Einkaufsliste.${r.eigen ? " Du kannst die Zutaten unter „Rezept bearbeiten“ eintragen." : ""}</p>`;
     const got = new Set(store.get(key, []).map(String));
     d.querySelectorAll("#shoplist input").forEach((cb) => (cb.checked = got.has(cb.dataset.k)));
     update(false);
@@ -309,6 +311,8 @@ function renderDetail(r, d) {
   let warFertig = false;
   const update = (feiern) => {
     const alle = [...d.querySelectorAll("#shoplist input")];
+    $(".progress", d).hidden = !alle.length;
+    if (!alle.length) { $("#done", d).classList.remove("show"); return; }
     const got = alle.filter((cb) => cb.checked).map((cb) => cb.dataset.k);
     store.set(key, got);
     const fertig = got.length === alle.length;

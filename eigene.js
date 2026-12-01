@@ -152,21 +152,17 @@ const Eigene = (() => {
 
         <div class="ed-row">
           <div><label class="ed-label" for="ed-zeit">Zeit (Min.)</label><input class="ed-field" id="ed-zeit" type="number" inputmode="numeric" min="1" max="600" value="${roh.zeit ?? ""}"></div>
-          <div><label class="ed-label" for="ed-kcal">kcal / Portion</label><input class="ed-field" id="ed-kcal" type="number" inputmode="numeric" min="0" max="5000" value="${roh.kcal ?? ""}"></div>
+          <div><label class="ed-label" for="ed-kcal">kcal / Portion</label><input class="ed-field" id="ed-kcal" type="number" inputmode="numeric" min="0" max="5000" placeholder="optional" value="${roh.kcal ?? ""}"></div>
           <div><label class="ed-label" for="ed-basis">Portionen</label><input class="ed-field" id="ed-basis" type="number" inputmode="numeric" min="1" max="12" value="${roh.basis || 3}"></div>
         </div>
 
-        <span class="ed-label">Gibt's alles bei (optional)</span>
-        <div class="ed-chips" id="ed-laeden">
-          ${Object.entries(LAEDEN).map(([k, n]) => `<button type="button" class="ed-chip" data-laden="${k}" aria-pressed="${(roh.laeden || []).includes(k)}">${n}</button>`).join("")}
-        </div>
-
-        <label class="ed-label" for="ed-zutaten">Zutaten</label>
+        <label class="ed-label" for="ed-zutaten">Einkaufsliste <span class="ed-opt">optional</span></label>
         <textarea class="ed-field ed-area" id="ed-zutaten" rows="6" placeholder="Eine Zutat pro Zeile, z. B.&#10;200 g Rote Linsen&#10;1 Dose Kokosmilch&#10;2 Zwiebeln">${esc(roh.zutatenText)}</textarea>
-        <div class="ed-preview" id="ed-preview"></div>
+        <p class="ed-tip">Du musst hier nichts eintragen: Die Einkaufsliste wird automatisch aus deinen Schritten erstellt. Fehlende Mengen werden mit „ca.“ geschätzt.</p>
 
-        <label class="ed-label" for="ed-schritte">Schritte</label>
-        <textarea class="ed-field ed-area" id="ed-schritte" rows="7" placeholder="Ein Schritt pro Zeile, z. B.&#10;Zwiebeln würfeln und in Öl anbraten.&#10;Linsen und Kokosmilch dazu, 15 Minuten köcheln.">${esc(roh.schritteText)}</textarea>
+        <span class="ed-label">Schritte</span>
+        <ol class="ed-steps" id="ed-steps"></ol>
+        <button class="ed-add-step" type="button" id="ed-add-step"><span aria-hidden="true">+</span> Schritt hinzufügen</button>
         <p class="ed-tip">Zeitangaben wie „15 Minuten“ werden im Kochmodus automatisch zu einem Timer.</p>
 
         <p class="ed-error" id="ed-error" hidden></p>
@@ -193,28 +189,42 @@ const Eigene = (() => {
       try { roh.bild = await fotoKlein(f); fotoZeigen(); } catch { fehler("Dieses Foto konnte nicht gelesen werden. Nimm bitte ein anderes."); }
     });
 
+    // Kategorie: antippen wählt, nochmal antippen wählt ab
     $d("#ed-typ").addEventListener("click", (e) => {
       const b = e.target.closest("[data-typ]"); if (!b) return;
-      roh.typ = b.dataset.typ;
-      d.querySelectorAll("#ed-typ [data-typ]").forEach((x) => x.setAttribute("aria-pressed", x === b));
-    });
-    $d("#ed-laeden").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-laden]"); if (!b) return;
-      const an = b.getAttribute("aria-pressed") !== "true";
-      b.setAttribute("aria-pressed", an);
+      roh.typ = roh.typ === b.dataset.typ ? "" : b.dataset.typ;
+      d.querySelectorAll("#ed-typ [data-typ]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.typ === roh.typ));
     });
 
-    // Vorschau: so wird die Einkaufsliste aussehen
-    const vorschau = () => {
-      const z = zutaten($d("#ed-zutaten").value);
-      if (!z.length) { $d("#ed-preview").innerHTML = ""; return; }
-      const gruppen = {};
-      z.forEach(([b, m, n]) => (gruppen[b] ||= []).push(`<li><b>${esc(m)}</b> ${esc(n)}</li>`));
-      $d("#ed-preview").innerHTML = `<div class="ed-prev-title">So wird deine Einkaufsliste:</div>` +
-        Object.keys(BEREICHE).filter((b) => gruppen[b]).map((b) => `<div class="ed-prev-group"><span>${BEREICHE[b]}</span><ul>${gruppen[b].join("")}</ul></div>`).join("");
+    // Schritte: ein Feld pro Schritt, mit + kommt ein neues dazu
+    const stepsBox = $d("#ed-steps");
+    const hoehe = (t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
+    const nummern = () => {
+      const felder = [...stepsBox.querySelectorAll(".ed-step")];
+      felder.forEach((li, i) => {
+        li.querySelector(".ed-step-nr").textContent = i + 1;
+        li.querySelector("textarea").setAttribute("aria-label", `Schritt ${i + 1}`);
+        li.querySelector(".ed-step-x").hidden = felder.length === 1;
+      });
     };
-    $d("#ed-zutaten").addEventListener("input", vorschau);
-    vorschau();
+    const schrittFeld = (text = "", fokus = false) => {
+      const li = document.createElement("li");
+      li.className = "ed-step";
+      li.innerHTML = `<span class="ed-step-nr" aria-hidden="true"></span>
+        <textarea class="ed-field ed-area" rows="2" placeholder="Was ist in diesem Schritt zu tun?"></textarea>
+        <button class="ed-step-x" type="button" aria-label="Schritt entfernen">×</button>`;
+      const t = li.querySelector("textarea");
+      t.value = text;
+      t.addEventListener("input", () => hoehe(t));
+      li.querySelector(".ed-step-x").onclick = () => { li.remove(); nummern(); };
+      stepsBox.append(li);
+      nummern();
+      requestAnimationFrame(() => hoehe(t));
+      if (fokus) t.focus();
+    };
+    const vorhandeneSchritte = String(roh.schritteText || "").split(/\n+/).map((s) => s.trim()).filter(Boolean);
+    (vorhandeneSchritte.length ? vorhandeneSchritte : [""]).forEach((s) => schrittFeld(s));
+    $d("#ed-add-step").onclick = () => schrittFeld("", true);
 
     const fehler = (t) => { const p = $d("#ed-error"); p.textContent = t || ""; p.hidden = !t; if (t) p.scrollIntoView({ behavior: "smooth", block: "center" }); };
     const zahlOder = (v, min, max) => { const n = Math.round(Number(v)); return v !== "" && Number.isFinite(n) && n >= min && n <= max ? n : null; };
@@ -224,9 +234,9 @@ const Eigene = (() => {
       roh.zeit = zahlOder($d("#ed-zeit").value, 1, 600);
       roh.kcal = zahlOder($d("#ed-kcal").value, 0, 5000);
       roh.basis = zahlOder($d("#ed-basis").value, 1, 12) || 3;
-      roh.laeden = [...d.querySelectorAll("#ed-laeden [aria-pressed='true']")].map((b) => b.dataset.laden);
       roh.zutatenText = $d("#ed-zutaten").value.trim();
-      roh.schritteText = $d("#ed-schritte").value.trim();
+      // Jedes Feld ist ein Schritt (Zeilenumbrüche innerhalb eines Feldes werden zu Leerzeichen)
+      roh.schritteText = [...stepsBox.querySelectorAll("textarea")].map((t) => t.value.replace(/\s*\n+\s*/g, " ").trim()).filter(Boolean).join("\n");
     };
     const ablegen = (entwurf) => {
       roh.entwurf = entwurf;
@@ -244,7 +254,6 @@ const Eigene = (() => {
       const fehlt = [];
       if (!roh.name) fehlt.push("einen Namen");
       if (!roh.typ) fehlt.push("eine Kategorie");
-      if (!zutaten(roh.zutatenText).length) fehlt.push("mindestens eine Zutat");
       if (!schritte(roh.schritteText).length) fehlt.push("mindestens einen Schritt");
       if (fehlt.length) return fehler(`Zum Speichern fehlt noch ${fehlt.join(", ").replace(/, ([^,]*)$/, " und $1")}. Du kannst es auch als Entwurf speichern.`);
       if (ablegen(false)) location.hash = "#r/" + roh.id;

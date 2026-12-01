@@ -4,107 +4,124 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Courgette&display=swap">
 <style>
-  /* Ein liniertes Notizheft: Tagesseiten zum seitlichen Wischen, unten die Eingabe für heute. */
+  /* Oben die Maske „Neuer Eintrag“, darunter linierte Tagesseiten zum seitlichen Wischen. Neueste Einträge oben. */
   :root {
     --paper: #fbf8f1; --page: #fffdf8; --card: #ffffff;
-    --ink: #221d1a; --soft: #6f6760; --rule: rgba(47, 95, 138, .14); --margin: rgba(196, 71, 63, .38);
-    --accent: #c4473f; --gold: #c98a12; --gold-bg: #fbefd2; --warn-bg: #fdecea; --line: #ece6dc;
+    --ink: #221d1a; --soft: #6f6760; --rule: rgba(47, 95, 138, .13);
+    --accent: #c4473f; --on-accent: #ffffff; --gold: #b07a0e; --gold-bg: #fbefd2; --warn-bg: #fdecea; --line: #ece6dc;
     --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     --script: "Courgette", "Brush Script MT", cursive;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --paper: #1b1714; --page: #23201c; --card: #2b2622;
-      --ink: #f1ebe3; --soft: #a99f94; --rule: rgba(150, 180, 210, .13); --margin: rgba(226, 103, 94, .45);
-      --accent: #e2675e; --gold: #e8b54a; --gold-bg: #3a2f1a; --warn-bg: #3b2321; --line: #3a332d;
+      --ink: #f1ebe3; --soft: #a99f94; --rule: rgba(150, 180, 210, .12);
+      --accent: #e2675e; --on-accent: #1b1714; --gold: #e8b54a; --gold-bg: #3a2f1a; --warn-bg: #3b2321; --line: #3a332d;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
     --paper: #1b1714; --page: #23201c; --card: #2b2622;
-    --ink: #f1ebe3; --soft: #a99f94; --rule: rgba(150, 180, 210, .13); --margin: rgba(226, 103, 94, .45);
-    --accent: #e2675e; --gold: #e8b54a; --gold-bg: #3a2f1a; --warn-bg: #3b2321; --line: #3a332d;
+    --ink: #f1ebe3; --soft: #a99f94; --rule: rgba(150, 180, 210, .12);
+    --accent: #e2675e; --on-accent: #1b1714; --gold: #e8b54a; --gold-bg: #3a2f1a; --warn-bg: #3b2321; --line: #3a332d;
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
   body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.45; }
   button, input { font: inherit; color: inherit; }
-  button { cursor: pointer; border: 0; background: none; }
+  button { cursor: pointer; border: 0; background: none; padding: 0; }
   :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; }
 
-  .app { max-width: 540px; margin: 0 auto; padding-block: 12px 28px; display: flex; flex-direction: column; gap: 10px; }
+  .app { max-width: 540px; margin: 0 auto; padding-block: 12px 28px; display: flex; flex-direction: column; gap: 12px; }
   .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 
   .top { display: flex; align-items: center; gap: 12px; }
-  .top h1 { margin: 0; flex: 1; font-family: var(--script); font-weight: 400; font-size: 27px; line-height: 1.1; text-wrap: balance; }
+  .top h1 { margin: 0; flex: 1; font-family: var(--script); font-weight: 400; font-size: 27px; line-height: 1.1; }
   .pill-link {
-    display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px;
+    display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px;
     background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink);
     text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap;
   }
-  .hint { margin: 0; font-size: 12.5px; color: var(--soft); }
   .notice { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--gold-bg); font-size: 14px; }
 
+  /* Maske: Neuer Eintrag */
+  .add { background: var(--card); border-radius: 20px; padding: 14px; display: grid; gap: 10px; box-shadow: inset 0 0 0 1px var(--line); }
+  .add h2 { margin: 0; font-size: 15px; }
+  .field {
+    height: 46px; width: 100%; min-width: 0; padding: 0 16px; border-radius: 999px; border: 0;
+    background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+  .field:focus { outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row .grow { flex: 1; width: 0; }
+  .time-field { flex: none; width: 112px; padding: 0 12px; font-variant-numeric: tabular-nums; }
+  .time-label { font-size: 14px; font-weight: 600; color: var(--soft); }
+  .icon-btn {
+    flex: none; width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 19px;
+    background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+  .send { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
+  .send svg { width: 22px; height: 22px; }
+  .send:disabled { opacity: .4; cursor: default; }
+  .icon-btn:disabled { opacity: .4; cursor: default; }
+  .attach { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 6px; border-radius: 14px; background: var(--paper); }
+  .attach img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; }
+  .attach span { flex: 1; font-size: 14px; }
+  .attach button { width: 32px; height: 32px; border-radius: 50%; font-size: 18px; color: var(--soft); }
+  .small { margin: 0; font-size: 12.5px; color: var(--soft); }
+
   /* Tagesseiten */
+  .hint { margin: 0; font-size: 12.5px; color: var(--soft); }
   .days { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .days::-webkit-scrollbar { display: none; }
   .day { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
   .page {
-    position: relative; min-height: 46vh; padding: 16px 16px 20px 46px; border-radius: 6px 18px 18px 6px;
+    min-height: 44vh; padding: 16px; border-radius: 18px;
     background-color: var(--page);
-    background-image:
-      linear-gradient(90deg, transparent 33px, var(--margin) 33px, var(--margin) 34.5px, transparent 34.5px),
-      repeating-linear-gradient(180deg, transparent 0 31px, var(--rule) 31px 32px);
-    background-position: 0 0, 0 74px;
+    background-image: repeating-linear-gradient(180deg, transparent 0 31px, var(--rule) 31px 32px);
+    background-position: 0 92px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 10px 26px rgba(34, 29, 26, .09);
   }
-  .day-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; min-height: 66px; }
-  .day-head h2 { margin: 0; font-family: var(--script); font-weight: 400; font-size: 30px; line-height: 1.1; }
+  .day-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; min-height: 76px; }
+  .day-head h3 { margin: 0; font-family: var(--script); font-weight: 400; font-size: 30px; line-height: 1.1; }
   .day-head small { display: block; font-size: 13px; color: var(--soft); }
-  .total { text-align: right; flex: none; }
-  .total b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .total span { font-size: 12px; color: var(--soft); }
+  .total { text-align: right; min-width: 0; }
+  .total .lbl { display: block; font-size: 12px; font-weight: 600; color: var(--soft); }
+  .total b { display: block; font-size: 22px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .total .goal { display: block; font-size: 12.5px; color: var(--soft); text-wrap: balance; }
+  .total .goal.done { color: var(--gold); font-weight: 600; }
 
-  .entries { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
-  .entry { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 0; }
-  .thumb { flex: none; width: 44px; height: 44px; border-radius: 12px; object-fit: cover; background: var(--line); }
-  .dot { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 6%, transparent); font-size: 18px; }
+  .entries { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
+  .entry { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; }
   .main { flex: 1; min-width: 0; }
-  .row1 { display: flex; gap: 8px; align-items: baseline; }
-  .time { flex: none; font-size: 12px; font-weight: 700; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .head { display: flex; gap: 8px; align-items: baseline; text-align: left; width: 100%; border-radius: 8px; }
+  .head:hover .what { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .time { flex: none; font-size: 12.5px; font-weight: 700; color: var(--soft); font-variant-numeric: tabular-nums; }
   .what { font-weight: 600; overflow-wrap: anywhere; }
-  .sub { font-size: 12.5px; color: var(--soft); overflow-wrap: anywhere; }
-  .kcal {
-    flex: none; min-width: 76px; height: 34px; padding: 0 10px; border-radius: 999px; text-align: center;
-    font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
-    background: var(--gold-bg); color: var(--ink);
-  }
-  .kcal.leer { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--soft); font-weight: 600; }
-  .kcal-edit { width: 84px; height: 34px; border-radius: 999px; border: 0; text-align: center; background: var(--card); box-shadow: inset 0 0 0 2px var(--gold); font-weight: 700; }
-  .del { flex: none; width: 30px; height: 30px; border-radius: 50%; color: var(--soft); font-size: 18px; }
-  .del.sure { width: auto; padding: 0 10px; border-radius: 999px; background: var(--warn-bg); color: var(--accent); font-size: 13px; font-weight: 700; }
+  .sub { margin-top: 1px; font-size: 12.5px; color: var(--soft); overflow-wrap: anywhere; }
+  .side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
+  .kcal { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kcal.leer { color: var(--soft); font-weight: 600; }
+  .thumb { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--line); }
   .empty { color: var(--soft); font-style: italic; padding: 6px 0; }
-
   .pending .what { color: var(--gold); }
-  .pending .dot, .pending .thumb { animation: puls 1.4s ease-in-out infinite; }
+  .pending .thumb { animation: puls 1.4s ease-in-out infinite; }
   @keyframes puls { 50% { opacity: .45; } }
   .fehler .what { color: var(--accent); font-weight: 500; }
 
-  /* Eingabe für heute */
-  .add { background: var(--card); border-radius: 20px; padding: 14px; display: grid; gap: 10px; box-shadow: inset 0 0 0 1px var(--line); }
-  .add h3 { margin: 0; font-size: 15px; }
-  .photo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .btn { height: 50px; border-radius: 999px; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-  .btn-ink { background: var(--ink); color: var(--paper); }
-  .btn-line { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink); }
-  .btn:disabled { opacity: .45; cursor: default; }
-  .field { height: 46px; width: 100%; min-width: 0; padding: 0 16px; border-radius: 999px; border: 0; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); }
-  .field:focus { outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
-  .text-row { display: flex; gap: 8px; }
-  .text-row .field { flex: 1; width: 0; }
-  .plus { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 24px; }
-  .small { margin: 0; font-size: 12.5px; color: var(--soft); }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+  /* Bearbeiten */
+  .edit { display: grid; gap: 8px; padding: 12px; margin: 4px -4px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .edit label { font-size: 12px; font-weight: 600; color: var(--soft); }
+  .edit .row > div { display: grid; gap: 3px; }
+  .edit .kcal-field { width: 110px; }
+  .edit-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { height: 42px; padding: 0 16px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+  .btn-main { background: var(--accent); color: var(--on-accent); }
+  .btn-soft { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .btn-del { margin-left: auto; color: var(--accent); }
+  .btn-del.sure { background: var(--warn-bg); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
 
 <div class="app">
@@ -113,25 +130,34 @@
     <a class="pill-link" href="https://sophieundlara.github.io/miso/" target="_blank" rel="noopener">← Rezepte</a>
   </header>
   <p class="notice gutter" id="notice" hidden></p>
-  <p class="hint gutter">← Wische nach links für frühere Tage</p>
-
-  <div class="days" id="days" aria-label="Tagesseiten"></div>
 
   <div class="gutter">
-    <section class="add" aria-labelledby="add-title">
-      <h3 id="add-title">Heute eintragen</h3>
-      <div class="photo-row" id="photo-row">
-        <button class="btn btn-ink" id="btn-cam" type="button">📷 Foto machen</button>
-        <button class="btn btn-line" id="btn-gal" type="button">Aus Galerie</button>
+    <form class="add" id="add" aria-labelledby="add-title">
+      <h2 id="add-title">Neuer Eintrag</h2>
+      <div class="attach" id="attach" hidden>
+        <img id="attach-img" alt="Ausgewähltes Foto">
+        <span>Foto ausgewählt</span>
+        <button type="button" id="attach-x" aria-label="Foto entfernen">×</button>
       </div>
-      <input class="field" id="note" type="text" placeholder="Notiz zum Foto (optional), z. B. „halbe Portion“" autocomplete="off">
-      <form class="text-row" id="text-form">
-        <input class="field" id="text" type="text" placeholder="Oder eintippen, was du isst" autocomplete="off" enterkeyhint="done">
-        <button class="plus" type="submit" aria-label="Eintragen">+</button>
-      </form>
-      <p class="small" id="ai-note">Claude erkennt das Essen und schätzt die Kalorien. Tippe auf die Kalorien, um sie zu ändern.</p>
-    </section>
+      <div class="row">
+        <input class="field grow" id="text" type="text" placeholder="Was isst du? (beim Foto: Notiz)" autocomplete="off" maxlength="200">
+        <button class="icon-btn" id="btn-cam" type="button" aria-label="Foto machen">📷</button>
+        <button class="icon-btn" id="btn-gal" type="button" aria-label="Foto aus Galerie">🖼</button>
+      </div>
+      <div class="row">
+        <label class="time-label" for="time">Uhrzeit</label>
+        <input class="field time-field" id="time" type="time" required>
+        <span class="grow"></span>
+        <button class="send" id="send" type="submit" aria-label="Eintrag abschicken">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </div>
+      <p class="small" id="ai-note">Claude erkennt dein Essen und schätzt die Kalorien. Tippe auf einen Eintrag, um ihn zu ändern.</p>
+    </form>
   </div>
+
+  <p class="hint gutter">← Wische nach links für frühere Tage</p>
+  <div class="days" id="days" aria-label="Tagesseiten"></div>
 
   <input type="file" id="in-cam" accept="image/*" capture="environment" hidden>
   <input type="file" id="in-gal" accept="image/*" hidden>
@@ -139,81 +165,117 @@
 
 <script>
 (() => {
+  const TAGESZIEL = 2400;   // kcal
+  const TAGESWECHSEL = 4;   // Uhr: alles vor 4 Uhr zählt noch zum Vortag
+
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pad = (n) => String(n).padStart(2, "0");
-  const tagKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const jetzt = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const kalKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const uhrzeit = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
   const neueId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const zahl = (n) => Math.round(n).toLocaleString("de-DE");
   const kcalOk = (v) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 && n <= 10000 ? n : null; };
+  // Tagebuch-Tag eines Zeitpunkts: 4 Stunden zurückrechnen, dann das Datum nehmen
+  const tagVon = (d) => kalKey(new Date(d.getTime() - TAGESWECHSEL * 3600e3));
+  const heuteKey = () => tagVon(new Date());
+  // Sortierschlüssel: Minuten seit 4 Uhr, damit 1 Uhr nachts nach 23 Uhr kommt
+  const minuten = (t) => { const [h, m] = String(t).split(":").map(Number); return (((h - TAGESWECHSEL + 24) % 24) * 60) + (m || 0); };
+  // Für eine eingegebene Uhrzeit den passenden Tag finden (liegt sie in der Zukunft, war es gestern)
+  function tagFuerUhrzeit(t) {
+    const jetzt = new Date(), [h, m] = t.split(":").map(Number);
+    const d = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate(), h, m);
+    if (d - jetzt > 5 * 60e3) d.setDate(d.getDate() - 1);
+    return tagVon(d);
+  }
 
   let db = null, uid = null, sample = null, bilderOk = false, kiAus = false;
-  const tage = {};          // "2026-12-01" -> Einträge
-  const warten = [];        // Einträge, die gerade von Claude geschätzt werden
+  const tage = {};       // "2026-12-01" -> Einträge
+  const warten = [];     // Einträge, die Claude gerade schätzt
+  let offen = null;      // id des Eintrags, der gerade bearbeitet wird
   let ersteAnsicht = true;
+  let foto = null;       // {blob, thumb} des ausgewählten Fotos
+  let zeitAngefasst = false;
 
   /* ---------- Anzeige ---------- */
   function tagListe() {
-    const heute = new Date();
-    let start = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() - 6);
+    const h = heuteKey(), [hy, hm, hd] = h.split("-").map(Number);
+    let start = new Date(hy, hm - 1, hd - 6);
     const mitDaten = Object.keys(tage).filter((k) => tage[k].length).sort();
-    if (mitDaten.length && mitDaten[0] < tagKey(start)) {
-      const [y, m, d] = mitDaten[0].split("-").map(Number);
-      start = new Date(y, m - 1, d);
-    }
+    if (mitDaten.length && mitDaten[0] < kalKey(start)) { const [y, m, d] = mitDaten[0].split("-").map(Number); start = new Date(y, m - 1, d); }
     const out = [];
-    for (let x = start; tagKey(x) <= tagKey(heute); x = new Date(x.getFullYear(), x.getMonth(), x.getDate() + 1)) out.push(x);
+    for (let x = start; kalKey(x) <= h; x = new Date(x.getFullYear(), x.getMonth(), x.getDate() + 1)) out.push(x);
     return out;
   }
-  function titel(d) {
-    const heute = new Date();
-    const diff = Math.round((new Date(heute.getFullYear(), heute.getMonth(), heute.getDate()) - d) / 864e5);
+  function titel(d, k) {
+    const h = heuteKey(), [hy, hm, hd] = h.split("-").map(Number);
+    const diff = Math.round((new Date(hy, hm - 1, hd) - d) / 864e5);
     const lang = d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
-    if (diff === 0) return ["Heute", lang];
+    if (k === h) return ["Heute", lang];
     if (diff === 1) return ["Gestern", lang];
     const [wt, rest] = lang.split(", ");
     return [wt, rest || ""];
   }
+  function summenHtml(k, summe) {
+    const heute = k === heuteKey(), rest = TAGESZIEL - summe;
+    const ziel = rest > 0
+      ? `<span class="goal">${zahl(rest)} kcal ${heute ? "fehlen" : "fehlten"} bis zum Tagesziel von ${zahl(TAGESZIEL)} kcal</span>`
+      : `<span class="goal done">Tagesziel von ${zahl(TAGESZIEL)} kcal erreicht${rest < 0 ? ` (+${zahl(-rest)})` : ""}</span>`;
+    return `<div class="total"><span class="lbl">${heute ? "Heute bisher" : "An diesem Tag"}</span><b>${zahl(summe)} kcal</b>${ziel}</div>`;
+  }
   function eintragHtml(e, k) {
-    const bild = e.thumb ? `<img class="thumb" src="${esc(e.thumb)}" alt="">` : `<span class="dot" aria-hidden="true">${e.quelle === "foto" ? "📷" : "✎"}</span>`;
+    if (offen === e.id) return bearbeitenHtml(e, k);
     const teile = Array.isArray(e.teile) && e.teile.length ? e.teile.map((t) => esc(t.name)).join(", ") : "";
     const sub = [teile, e.hinweis ? esc(e.hinweis) : ""].filter(Boolean).join(" · ");
-    const kc = e.kcal == null
-      ? `<button class="kcal leer" data-edit="${esc(e.id)}" data-day="${k}">kcal?</button>`
-      : `<button class="kcal" data-edit="${esc(e.id)}" data-day="${k}" aria-label="${zahl(e.kcal)} Kilokalorien, ändern">${zahl(e.kcal)} kcal</button>`;
-    return `<li class="entry" data-id="${esc(e.id)}">${bild}
-      <div class="main"><div class="row1"><span class="time">${esc(e.t)}</span><span class="what">${esc(e.text)}</span></div>
-      ${sub ? `<div class="sub">${sub}</div>` : ""}</div>
-      ${kc}<button class="del" data-del="${esc(e.id)}" data-day="${k}" aria-label="Eintrag löschen">×</button></li>`;
+    const kc = e.kcal == null ? `<span class="kcal leer">– kcal</span>` : `<span class="kcal">${zahl(e.kcal)} kcal</span>`;
+    return `<li class="entry">
+      <div class="main">
+        <button class="head" type="button" data-open="${esc(e.id)}" aria-label="Eintrag ${esc(e.text)} bearbeiten"><span class="time">${esc(e.t)}</span><span class="what">${esc(e.text)}</span></button>
+        ${sub ? `<div class="sub">${sub}</div>` : ""}
+      </div>
+      <div class="side">${kc}${e.thumb ? `<img class="thumb" src="${esc(e.thumb)}" alt="">` : ""}</div>
+    </li>`;
+  }
+  function bearbeitenHtml(e, k) {
+    return `<li><form class="edit" data-save="${esc(e.id)}" data-day="${k}">
+      <div class="row"><div class="grow"><label for="e-text">Was</label><input class="field" id="e-text" value="${esc(e.text)}" maxlength="200" autocomplete="off"></div></div>
+      <div class="row">
+        <div><label for="e-time">Uhrzeit</label><input class="field time-field" id="e-time" type="time" value="${esc(e.t)}" required></div>
+        <div><label for="e-kcal">Kalorien</label><input class="field kcal-field" id="e-kcal" type="number" inputmode="numeric" min="0" max="10000" value="${e.kcal ?? ""}"></div>
+      </div>
+      <div class="edit-actions">
+        <button class="btn btn-main" type="submit">Speichern</button>
+        <button class="btn btn-soft" type="button" data-cancel>Abbrechen</button>
+        <button class="btn btn-del" type="button" data-del="${esc(e.id)}" data-day="${k}">Löschen</button>
+      </div>
+    </form></li>`;
   }
   function wartenHtml(p) {
-    const bild = p.thumb ? `<img class="thumb" src="${esc(p.thumb)}" alt="">` : `<span class="dot" aria-hidden="true">✨</span>`;
-    return `<li class="entry ${p.fehler ? "fehler" : "pending"}">${bild}
-      <div class="main"><div class="row1"><span class="time">${esc(p.t)}</span><span class="what">${esc(p.label)}</span></div></div></li>`;
+    return `<li class="entry ${p.fehler ? "fehler" : "pending"}">
+      <div class="main"><div class="head"><span class="time">${esc(p.t)}</span><span class="what">${esc(p.label)}</span></div></div>
+      <div class="side">${p.thumb ? `<img class="thumb" src="${esc(p.thumb)}" alt="">` : ""}</div></li>`;
   }
   function zeichnen() {
+    if (document.activeElement?.closest?.(".edit")) return; // nicht beim Tippen dazwischenfunken
     const box = $("#days");
     const altLinks = box.scrollLeft, warAmEnde = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4;
-    const heute = tagKey(new Date());
     box.innerHTML = tagListe().map((d) => {
-      const k = tagKey(d), [gross, klein] = titel(d), liste = tage[k] || [];
+      const k = kalKey(d), [gross, klein] = titel(d, k);
+      const liste = (tage[k] || []).slice().sort((a, b) => minuten(b.t) - minuten(a.t));
       const summe = liste.reduce((s, e) => s + (e.kcal || 0), 0);
-      const extra = k === heute ? warten.map(wartenHtml).join("") : "";
-      const inhalt = liste.map((e) => eintragHtml(e, k)).join("") + extra;
+      const extra = warten.filter((p) => p.tag === k).map(wartenHtml).join("");
+      const inhalt = extra + liste.map((e) => eintragHtml(e, k)).join("");
       return `<section class="day gutter" data-day="${k}"><div class="page">
-        <div class="day-head"><div><h2>${gross}</h2><small>${esc(klein)}</small></div>
-          <div class="total"><b>${zahl(summe)}</b><span>kcal ${liste.length ? `· ${liste.length} ${liste.length === 1 ? "Eintrag" : "Einträge"}` : ""}</span></div></div>
-        <ul class="entries">${inhalt || `<li class="empty">${k === heute ? "Noch nichts eingetragen. Mach unten ein Foto oder tippe ein, was du isst." : "An diesem Tag hast du nichts eingetragen."}</li>`}</ul>
+        <div class="day-head"><div><h3>${gross}</h3><small>${esc(klein)}</small></div>${summenHtml(k, summe)}</div>
+        <ul class="entries">${inhalt || `<li class="empty">${k === heuteKey() ? "Noch nichts eingetragen." : "An diesem Tag hast du nichts eingetragen."}</li>`}</ul>
       </div></section>`;
     }).join("");
-    if (ersteAnsicht || warAmEnde) box.scrollLeft = box.scrollWidth;
-    else box.scrollLeft = altLinks;
+    if (ersteAnsicht || warAmEnde) box.scrollLeft = box.scrollWidth; else box.scrollLeft = altLinks;
     ersteAnsicht = false;
   }
   function hinweis(text) { const n = $("#notice"); n.textContent = text || ""; n.hidden = !text; }
 
-  /* ---------- Speichern (ein Dokument pro Tag, immer nur ein Schreibvorgang gleichzeitig) ---------- */
+  /* ---------- Speichern: ein Dokument pro Tag, nacheinander ---------- */
   const ketten = {};
   function speichern(k) {
     if (!db || !uid) return;
@@ -223,12 +285,7 @@
       .then(() => (liste.length ? ref.set({ entries: liste }) : ref.delete()))
       .catch((e) => hinweis(e?.code === "quota_exceeded" ? "Der Speicher ist voll. Lösch ein paar alte Einträge." : "Speichern hat nicht geklappt. Prüf deine Internetverbindung."));
   }
-  function hinzufuegen(eintrag) {
-    const k = tagKey(new Date());
-    (tage[k] ||= []).push(eintrag);
-    zeichnen();
-    speichern(k);
-  }
+  function hinzufuegen(k, eintrag) { (tage[k] ||= []).push(eintrag); zeichnen(); speichern(k); }
 
   /* ---------- Claude fragen ---------- */
   const FORMAT = 'Antworte nur mit JSON in genau dieser Form: {"gericht": "kurzer deutscher Name", "kcal": Zahl, "teile": [{"name": "Bestandteil", "kcal": Zahl}], "sicherheit": "hoch" | "mittel" | "niedrig", "hinweis": "ein kurzer Satz, was unsicher war, oder leer"}';
@@ -251,7 +308,6 @@
     const unsicher = r.sicherheit === "niedrig" ? "grob geschätzt" : "";
     return { text: String(r.gericht).slice(0, 80), kcal: kcalOk(r.kcal), teile, hinweis: [unsicher, r.hinweis ? String(r.hinweis).slice(0, 140) : ""].filter(Boolean).join(" – ") };
   }
-  function warteEintrag(p) { warten.push(p); zeichnen(); }
   function warteWeg(p, fehler) {
     if (fehler) { p.fehler = true; p.label = fehler; zeichnen(); setTimeout(() => { warten.splice(warten.indexOf(p), 1); zeichnen(); }, 6000); return; }
     warten.splice(warten.indexOf(p), 1);
@@ -260,47 +316,38 @@
   async function bildVorbereiten(file) {
     try {
       const bmp = await createImageBitmap(file);
-      const mal = (max, q) => new Promise((ok) => {
+      const mal = (max, q, alsUrl) => new Promise((ok) => {
         const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
         const c = document.createElement("canvas");
         c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
         c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-        c.toBlob((b) => ok({ blob: b, url: max <= 200 ? c.toDataURL("image/jpeg", q) : null }), "image/jpeg", q);
+        if (alsUrl) ok(c.toDataURL("image/jpeg", q)); else c.toBlob((b) => ok(b), "image/jpeg", q);
       });
-      const klein = await mal(120, 0.7), gross = await mal(1600, 0.85);
-      return { thumb: klein.url, blob: gross.blob || file };
+      return { thumb: await mal(140, 0.7, true), blob: (await mal(1600, 0.85, false)) || file };
     } catch { return { thumb: null, blob: file }; }
   }
 
-  async function fotoAuswerten(file) {
-    if (!file) return;
-    const notiz = $("#note").value.trim();
-    $("#note").value = "";
-    const p = { t: jetzt(), label: "Claude schaut sich dein Foto an …", thumb: null };
-    warteEintrag(p);
-    const { thumb, blob } = await bildVorbereiten(file);
-    p.thumb = thumb; zeichnen();
+  async function fotoEintragen(f, notiz, t, k) {
+    const p = { t, tag: k, label: "Claude schaut sich dein Foto an …", thumb: f.thumb };
+    warten.push(p); zeichnen();
     try {
       const r = await sample.json(
-        "Auf dem Foto ist eine Mahlzeit, die ich gleich esse. Erkenne, was es ist, und schätze die Kilokalorien für die SICHTBARE Portion. " +
+        "Auf dem Foto ist eine Mahlzeit, die ich esse. Erkenne, was es ist, und schätze die Kilokalorien für die SICHTBARE Portion. " +
         (notiz ? `Meine Notiz dazu: "${notiz}". ` : "") +
         'Wenn auf dem Foto kein Essen oder Getränk zu sehen ist, antworte nur mit {"gericht": null}. ' + FORMAT,
-        { images: blob, cache: false }
+        { images: f.blob, cache: false }
       );
       const e = ausAntwort(r);
       if (!e) return warteWeg(p, "Auf dem Foto habe ich kein Essen erkannt.");
       warteWeg(p);
-      hinzufuegen({ id: neueId(), t: p.t, quelle: "foto", thumb, ...e });
-    } catch (err) {
-      warteWeg(p, fehlerText(err?.code));
-    }
+      hinzufuegen(k, { id: neueId(), t, quelle: "foto", thumb: f.thumb, ...e });
+    } catch (err) { warteWeg(p, fehlerText(err?.code)); }
   }
 
-  async function textEintragen(text) {
-    const t = jetzt();
-    if (!sample || kiAus) return hinzufuegen({ id: neueId(), t, quelle: "text", text, kcal: null });
-    const p = { t, label: `„${text}“ – Claude schätzt die Kalorien …` };
-    warteEintrag(p);
+  async function textEintragen(text, t, k) {
+    if (!sample || kiAus) return hinzufuegen(k, { id: neueId(), t, quelle: "text", text, kcal: null });
+    const p = { t, tag: k, label: `„${text}“ – Claude schätzt die Kalorien …` };
+    warten.push(p); zeichnen();
     try {
       const r = await sample.json(
         `Schätze die Kilokalorien für das, was ich esse oder trinke: "${text}". Nimm übliche Portionsgrößen an, wenn keine Menge genannt ist. ` + FORMAT,
@@ -308,68 +355,87 @@
       );
       const e = ausAntwort(r);
       warteWeg(p);
-      hinzufuegen({ id: neueId(), t, quelle: "text", ...(e || { text, kcal: null }), text: e ? e.text : text });
+      hinzufuegen(k, { id: neueId(), t, quelle: "text", ...(e || { kcal: null }), text: e ? e.text : text });
     } catch (err) {
       warteWeg(p);
-      hinzufuegen({ id: neueId(), t, quelle: "text", text, kcal: null });
+      hinzufuegen(k, { id: neueId(), t, quelle: "text", text, kcal: null });
       hinweis(fehlerText(err?.code) + " Dein Eintrag ist trotzdem gespeichert.");
     }
   }
 
-  /* ---------- Bedienung ---------- */
+  /* ---------- Maske „Neuer Eintrag“ ---------- */
+  function zeitAufJetzt() { if (!zeitAngefasst) $("#time").value = uhrzeit(new Date()); }
+  $("#time").addEventListener("input", () => (zeitAngefasst = true));
+  setInterval(zeitAufJetzt, 30e3);
+
   function kiUmschalten() {
     const fotoGeht = !!sample && !kiAus && bilderOk;
     $("#btn-cam").disabled = !fotoGeht; $("#btn-gal").disabled = !fotoGeht;
-    $("#note").hidden = !fotoGeht;
     $("#ai-note").textContent = fotoGeht
-      ? "Claude erkennt das Essen und schätzt die Kalorien. Tippe auf die Kalorien, um sie zu ändern."
-      : "Fotos auswerten geht nur, wenn du das Tagebuch auf claude.ai öffnest und Claude erlaubst. Eintippen klappt immer, die Kalorien trägst du dann selbst ein.";
+      ? "Claude erkennt dein Essen und schätzt die Kalorien. Tippe auf einen Eintrag, um ihn zu ändern."
+      : "Fotos auswerten geht nur auf claude.ai, wenn du Claude erlaubst. Eintippen klappt immer, die Kalorien trägst du dann selbst ein.";
   }
   $("#btn-cam").onclick = () => $("#in-cam").click();
   $("#btn-gal").onclick = () => $("#in-gal").click();
-  for (const id of ["#in-cam", "#in-gal"]) $(id).addEventListener("change", (e) => { const f = e.target.files?.[0]; e.target.value = ""; hinweis(""); fotoAuswerten(f); });
-  $("#text-form").addEventListener("submit", (e) => {
+  for (const id of ["#in-cam", "#in-gal"]) $(id).addEventListener("change", async (e) => {
+    const file = e.target.files?.[0]; e.target.value = "";
+    if (!file) return;
+    foto = await bildVorbereiten(file);
+    $("#attach-img").src = foto.thumb || "";
+    $("#attach").hidden = false;
+    $("#text").placeholder = "Notiz zum Foto (optional), z. B. halbe Portion";
+  });
+  function fotoWeg() { foto = null; $("#attach").hidden = true; $("#text").placeholder = "Was isst du? (beim Foto: Notiz)"; }
+  $("#attach-x").onclick = fotoWeg;
+
+  $("#add").addEventListener("submit", (e) => {
     e.preventDefault();
-    const text = $("#text").value.trim();
-    if (!text) return $("#text").focus();
-    $("#text").value = ""; hinweis("");
-    textEintragen(text.slice(0, 200));
+    const text = $("#text").value.trim().slice(0, 200), t = $("#time").value || uhrzeit(new Date());
+    if (!text && !foto) { $("#text").focus(); return; }
+    const k = tagFuerUhrzeit(t);
+    hinweis("");
+    if (foto) fotoEintragen(foto, text, t, k); else textEintragen(text, t, k);
+    $("#text").value = ""; fotoWeg();
+    zeitAngefasst = false; zeitAufJetzt();
+    const box = $("#days"); box.scrollLeft = box.scrollWidth;
   });
 
+  /* ---------- Einträge bearbeiten ---------- */
   $("#days").addEventListener("click", (e) => {
+    const auf = e.target.closest("[data-open]");
+    if (auf) { offen = auf.dataset.open; zeichnen(); $("#e-text")?.focus(); return; }
+    if (e.target.closest("[data-cancel]")) { offen = null; document.activeElement?.blur(); zeichnen(); return; }
     const del = e.target.closest("[data-del]");
     if (del) {
       if (!del.classList.contains("sure")) {
-        del.classList.add("sure"); del.textContent = "Löschen?";
-        setTimeout(() => { if (del.isConnected) { del.classList.remove("sure"); del.textContent = "×"; } }, 3000);
+        del.classList.add("sure"); del.textContent = "Wirklich löschen?";
+        setTimeout(() => { if (del.isConnected) { del.classList.remove("sure"); del.textContent = "Löschen"; } }, 3000);
         return;
       }
       const k = del.dataset.day;
       tage[k] = (tage[k] || []).filter((x) => x.id !== del.dataset.del);
-      zeichnen(); speichern(k);
-      return;
+      offen = null; document.activeElement?.blur(); zeichnen(); speichern(k);
     }
-    const ed = e.target.closest("[data-edit]");
-    if (ed) {
-      const k = ed.dataset.day, eintrag = (tage[k] || []).find((x) => x.id === ed.dataset.edit);
-      if (!eintrag) return;
-      const inp = document.createElement("input");
-      inp.className = "kcal-edit"; inp.type = "number"; inp.inputMode = "numeric"; inp.min = "0"; inp.max = "10000";
-      inp.value = eintrag.kcal ?? ""; inp.setAttribute("aria-label", "Kilokalorien");
-      ed.replaceWith(inp); inp.focus(); inp.select();
-      let fertig = false;
-      const ende = () => {
-        if (fertig) return; fertig = true;
-        const neu = inp.value.trim() === "" ? null : kcalOk(inp.value);
-        if (neu !== eintrag.kcal) { eintrag.kcal = neu; eintrag.hinweis = neu == null ? eintrag.hinweis : (eintrag.hinweis || "").replace("grob geschätzt", "").replace(/^ – /, ""); speichern(k); }
-        zeichnen();
-      };
-      inp.addEventListener("blur", ende);
-      inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") inp.blur(); if (ev.key === "Escape") { fertig = true; zeichnen(); } });
+  });
+  $("#days").addEventListener("submit", (e) => {
+    const f = e.target.closest("[data-save]");
+    if (!f) return;
+    e.preventDefault();
+    const k = f.dataset.day, eintrag = (tage[k] || []).find((x) => x.id === f.dataset.save);
+    if (eintrag) {
+      const text = f.querySelector("#e-text").value.trim().slice(0, 200);
+      if (text) eintrag.text = text;
+      eintrag.t = f.querySelector("#e-time").value || eintrag.t;
+      const kc = f.querySelector("#e-kcal").value.trim();
+      const neu = kc === "" ? null : kcalOk(kc);
+      if (neu !== eintrag.kcal) { eintrag.kcal = neu; eintrag.hinweis = (eintrag.hinweis || "").replace(/grob geschätzt( – )?/, ""); }
+      speichern(k);
     }
+    offen = null; document.activeElement?.blur(); zeichnen();
   });
 
   /* ---------- Start ---------- */
+  zeitAufJetzt();
   zeichnen();
   kiUmschalten();
   if (!window.claude?.use) {
@@ -388,7 +454,7 @@
     db.collection("data/users/" + uid).onSnapshot((snap) => {
       if (!snap.metadata.fromCache) { clearTimeout(timer); hinweis(""); }
       for (const k of Object.keys(tage)) delete tage[k];
-      for (const doc of snap.docs) { const e = doc.data()?.entries; if (Array.isArray(e)) tage[doc.id] = e.slice(); }
+      for (const doc of snap.docs) { const e = doc.data()?.entries; if (Array.isArray(e)) tage[doc.id] = e.map((x) => ({ ...x })); }
       zeichnen();
     }, () => { clearTimeout(timer); hinweis("Dein Tagebuch konnte nicht geladen werden. Lade die Seite später neu."); });
   })();

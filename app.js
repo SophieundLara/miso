@@ -205,7 +205,7 @@ function karte(r) {
       <div class="kicker">${l.name} · ${TYPEN[r.typ] || "Ohne Kategorie"}</div>
       <h3>${r.name}</h3>
       <p class="kurz">${r.kurz}</p>
-      <div class="meta"><span>⏱ ${r.zeit ?? "–"} Min.</span><span>🔥 ${r.kcal ?? "–"} kcal</span></div>
+      <div class="meta"><span>⏱ ${r.zeit ?? "–"} Min.</span><span>🔥 ${r.kcal ?? (r.kcalCa ? "ca. " + r.kcalCa : "–")} kcal</span></div>
       ${badges(r.laeden)}
     </div>
   </a>`;
@@ -284,7 +284,7 @@ function renderDetail(r, d) {
   const drawList = () => {
     const p = portionen(r.id), f = p / (r.basis || BASIS), an = Boost.an(r.id);
     $("#pcount", d).textContent = p;
-    $("#kcal", d).textContent = r.kcal == null ? "–" : Boost.kcal(r);
+    $("#kcal", d).textContent = r.kcal == null ? (r.kcalCa ? "ca. " + r.kcalCa : "–") : Boost.kcal(r);
     if (boosts.length) $("#boosts", d).innerHTML = boosts.map((b) => Boost.knopf(b, an.has(b.i))).join("");
 
     const groups = {};
@@ -302,7 +302,8 @@ function renderDetail(r, d) {
     $("#shoplist", d).innerHTML = Object.keys(groups).length
       ? Object.keys(BEREICHE).filter((g) => groups[g])
         .map((g) => `<div class="group"><h4>${BEREICHE[g]}</h4>${groups[g].map(item).join("")}</div>`).join("")
-      : `<p class="tip">Für dieses Rezept gibt es noch keine Einkaufsliste.${r.eigen ? " Du kannst die Zutaten unter „Rezept bearbeiten“ eintragen." : ""}</p>`;
+        + (r.eigen && r.z.some(([, m]) => /^ca\./.test(m)) ? `<p class="tip">Mengen mit „ca.“ sind grob geschätzt.</p>` : "")
+      : `<p class="tip">Für dieses Rezept gibt es noch keine Einkaufsliste. Schreib die Zutaten unter „Rezept bearbeiten“ in die Einkaufsliste oder erwähne sie in den Schritten.</p>`;
     const got = new Set(store.get(key, []).map(String));
     d.querySelectorAll("#shoplist input").forEach((cb) => (cb.checked = got.has(cb.dataset.k)));
     update(false);

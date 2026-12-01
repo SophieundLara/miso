@@ -63,17 +63,189 @@ const Eigene = (() => {
     });
   }
 
+  /* ---------- Grob schätzen (ohne KI) ----------
+     Jede Zeile: [Suchmuster, Einzahl, Mehrzahl (null = Name aus dem Text), Bereich,
+                  Menge pro Portion, Einheit, Gramm pro Einheit, kcal pro 100 g]
+     Reihenfolge zählt: Speziellere Einträge stehen vor allgemeinen (Süßkartoffel vor Kartoffel). */
+  const B = "(?![a-zäöüß])"; // Wortende, das auch nach Umlauten funktioniert
+  const TAB = [
+    [/kokosmilch/, "Kokosmilch", "Kokosmilch", "trocken", 0.33, "Dose", 400, 200],
+    [/passierte tomaten|tomaten aus der dose|dosentomaten|gehackte tomaten|stückige tomaten/, "passierte Tomaten", "passierte Tomaten", "trocken", 130, "g", 1, 30],
+    [/tomatenmark/, "Tomatenmark", "Tomatenmark", "trocken", 0.5, "EL", 15, 80],
+    [/saure sahne|schmand|crème fraîche|creme fraiche/, null, null, "kuehl", 40, "g", 1, 200],
+    [/frischkäse/, "Frischkäse", "Frischkäse", "kuehl", 30, "g", 1, 250],
+    [/süßkartoffel/, "Süßkartoffel", "Süßkartoffeln", "obst", 0.5, "Stück", 300, 86],
+    [/kartoffel(?!stärke)/, "Kartoffeln", "Kartoffeln", "obst", 250, "g", 1, 77],
+    [/frühlingszwiebel/, "Frühlingszwiebeln", "Frühlingszwiebeln", "obst", 0.33, "Bund", 100, 30],
+    [/zwiebel/, "Zwiebel", "Zwiebeln", "obst", 0.5, "Stück", 100, 40],
+    [/knoblauch/, "Knoblauchzehe", "Knoblauchzehen", "obst", 1, "Stück", 5, 150],
+    [/ingwer/, "Ingwer", "Ingwer", "obst", 5, "g", 1, 80],
+    [/karotte|möhre/, "Karotte", "Karotten", "obst", 1, "Stück", 80, 40],
+    [/paprikapulver/, "Paprikapulver", "Paprikapulver", "gewuerz", 0.5, "TL", 2, 300],
+    [/paprika/, "Paprika", "Paprika", "obst", 0.5, "Stück", 150, 30],
+    [/tomate/, "Tomate", "Tomaten", "obst", 1, "Stück", 100, 18],
+    [/zucchini/, "Zucchini", "Zucchini", "obst", 0.5, "Stück", 250, 20],
+    [/aubergine/, "Aubergine", "Auberginen", "obst", 0.5, "Stück", 300, 25],
+    [/gurke/, "Gurke", "Gurken", "obst", 0.33, "Stück", 400, 15],
+    [/brokkoli/, "Brokkoli", "Brokkoli", "obst", 150, "g", 1, 35],
+    [/blumenkohl/, "Blumenkohl", "Blumenkohl", "obst", 150, "g", 1, 25],
+    [/spinat/, "Spinat", "Spinat", "obst", 100, "g", 1, 23],
+    [/champignon|pilz/, "Champignons", "Champignons", "obst", 100, "g", 1, 22],
+    [/basilikum|petersilie|koriander|schnittlauch|dill|minze/, null, null, "obst", 0.33, "Bund", 30, 30],
+    [/lauch|porree/, "Lauch", "Lauch", "obst", 0.5, "Stück", 200, 30],
+    [/sellerie/, "Sellerie", "Sellerie", "obst", 50, "g", 1, 18],
+    [/kürbis/, "Kürbis", "Kürbis", "obst", 200, "g", 1, 26],
+    [/avocado/, "Avocado", "Avocados", "obst", 0.5, "Stück", 150, 160],
+    [/zitrone/, "Zitrone", "Zitronen", "obst", 0.25, "Stück", 100, 30],
+    [/limette/, "Limette", "Limetten", "obst", 0.33, "Stück", 60, 30],
+    [/apfel|äpfel/, "Apfel", "Äpfel", "obst", 0.5, "Stück", 150, 52],
+    [/banane/, "Banane", "Bananen", "obst", 1, "Stück", 120, 89],
+    [/beere/, "Beeren", "Beeren", "obst", 80, "g", 1, 45],
+    [/salat|rucola/, "Salat", "Salat", "obst", 40, "g", 1, 15],
+    [/chiliflocken|chilipulver/, "Chiliflocken", "Chiliflocken", "gewuerz", 0.25, "TL", 2, 300],
+    [/chili/, "Chilischote", "Chilischoten", "obst", 0.33, "Stück", 10, 40],
+    [/mais(?!stärke)/, "Mais (Dose)", "Mais (Dose)", "trocken", 0.33, "Dose", 285, 80],
+    [/erbsen/, "Erbsen (TK)", "Erbsen (TK)", "tk", 80, "g", 1, 80],
+    [/kichererbsen/, "Kichererbsen (Dose)", "Kichererbsen (Dose)", "trocken", 0.33, "Dose", 240, 120],
+    [/bohnen/, "Bohnen (Dose)", "Bohnen (Dose)", "trocken", 0.33, "Dose", 250, 100],
+    [/linsen/, "Linsen", "Linsen", "trocken", 70, "g", 1, 340],
+    [/spaghetti|nudeln|pasta|penne|fusilli|tagliatelle|makkaroni|rigatoni/, null, null, "trocken", 100, "g", 1, 350],
+    [/reis(?!nudel|essig|kuchen)/, "Reis", "Reis", "trocken", 75, "g", 1, 350],
+    [/couscous|bulgur|quinoa/, null, null, "trocken", 70, "g", 1, 350],
+    [/gnocchi/, "Gnocchi", "Gnocchi", "kuehl", 200, "g", 1, 150],
+    [/hähnchen|hühnchen|huhn|geflügel|pute/, "Hähnchenbrust", "Hähnchenbrust", "fleisch", 150, "g", 1, 110],
+    [/hackfleisch|\bhack\b|rinderhack/, "Hackfleisch", "Hackfleisch", "fleisch", 125, "g", 1, 250],
+    [/rind(?!e)|steak/, "Rindfleisch", "Rindfleisch", "fleisch", 150, "g", 1, 190],
+    [/schwein/, "Schweinefleisch", "Schweinefleisch", "fleisch", 150, "g", 1, 200],
+    [/speck|bacon|pancetta|guanciale/, "Speck", "Speck", "fleisch", 40, "g", 1, 450],
+    [/schinken/, "Schinken", "Schinken", "fleisch", 40, "g", 1, 120],
+    [/würstchen|wurst|salami|chorizo/, null, null, "fleisch", 60, "g", 1, 300],
+    [/thunfisch/, "Thunfisch (Dose)", "Thunfisch (Dose)", "trocken", 0.5, "Dose", 150, 120],
+    [/lachs/, "Lachs", "Lachs", "fleisch", 125, "g", 1, 200],
+    [/garnele|shrimp/, "Garnelen", "Garnelen", "tk", 100, "g", 1, 90],
+    [/fisch/, "Fischfilet", "Fischfilet", "tk", 150, "g", 1, 100],
+    [new RegExp("(?:^|[^a-zäöüß])eier?" + B), "Ei", "Eier", "kuehl", 1, "Stück", 60, 155],
+    [/milch(?!reis)/, "Milch", "Milch", "kuehl", 100, "ml", 1, 64],
+    [/sahne/, "Sahne", "Sahne", "kuehl", 50, "ml", 1, 300],
+    [/butter/, "Butter", "Butter", "kuehl", 15, "g", 1, 740],
+    [/joghurt/, "Joghurt", "Joghurt", "kuehl", 75, "g", 1, 70],
+    [/quark/, "Quark", "Quark", "kuehl", 80, "g", 1, 70],
+    [/mozzarella/, "Mozzarella", "Mozzarella", "kuehl", 60, "g", 1, 250],
+    [/parmesan|pecorino/, null, null, "kuehl", 15, "g", 1, 400],
+    [/feta|hirtenkäse/, "Feta", "Feta", "kuehl", 40, "g", 1, 260],
+    [/käse/, "geriebener Käse", "geriebener Käse", "kuehl", 30, "g", 1, 380],
+    [/tofu/, "Tofu", "Tofu", "kuehl", 125, "g", 1, 120],
+    [/tortilla|wraps?/, "Tortillas", "Tortillas", "brot", 2, "Stück", 40, 300],
+    [/brötchen/, "Brötchen", "Brötchen", "brot", 1, "Stück", 60, 270],
+    [/toast|brot|baguette/, "Brot", "Brot", "brot", 2, "Scheibe", 40, 260],
+    [/haferflocken/, "Haferflocken", "Haferflocken", "backen", 50, "g", 1, 370],
+    [/mehl/, "Mehl", "Mehl", "backen", 60, "g", 1, 350],
+    [/zucker/, "Zucker", "Zucker", "backen", 20, "g", 1, 400],
+    [/backpulver/, "Backpulver", "Backpulver", "backen", 0.33, "TL", 4, 0],
+    [/schokolade|kakao/, null, null, "backen", 30, "g", 1, 540],
+    [/honig/, "Honig", "Honig", "backen", 1, "TL", 7, 300],
+    [/mandel|nüsse|nuss/, null, null, "backen", 20, "g", 1, 600],
+    [/zimt/, "Zimt", "Zimt", "backen", 0.25, "TL", 2, 250],
+    [/vanille/, "Vanillezucker", "Vanillezucker", "backen", 0.33, "Stück", 8, 400],
+    [new RegExp("(oliven|raps|sonnenblumen|sesam)?öl" + B), "Öl", "Öl", "gewuerz", 1, "EL", 10, 900],
+    [/sojasauce|sojasoße/, "Sojasauce", "Sojasauce", "gewuerz", 1, "EL", 15, 60],
+    [/brühe|fond/, "Gemüsebrühe", "Gemüsebrühe", "gewuerz", 150, "ml", 1, 5],
+    [/senf/, "Senf", "Senf", "gewuerz", 1, "TL", 5, 100],
+    [/essig/, "Essig", "Essig", "gewuerz", 1, "TL", 5, 20],
+    [/pesto/, "Pesto", "Pesto", "gewuerz", 1, "EL", 15, 450],
+    [/curry/, "Currypulver", "Currypulver", "gewuerz", 0.5, "TL", 2, 300],
+    [/kreuzkümmel|cumin/, "Kreuzkümmel", "Kreuzkümmel", "gewuerz", 0.33, "TL", 2, 370],
+    [/salz/, "Salz", "Salz", "gewuerz", 0.33, "Prise", 0.5, 0],
+    [/pfeffer/, "Pfeffer", "Pfeffer", "gewuerz", 0.33, "Prise", 0.5, 0],
+  ];
+  const ZAHL = (v) => { const g = Math.floor(v), r = Math.round((v - g) * 10) / 10; return r === 0.5 ? (g || "") + "½" : String(Math.round(v * 10) / 10).replace(".", ","); };
+  const gross = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  // Menge für die Einkaufsliste: z. B. 1,5 Stück Zwiebel -> "ca. 1½" + "Zwiebeln"
+  function mengeText(n, einheit, sg, pl) {
+    if (einheit === "g" || einheit === "ml") {
+      if (n >= 1000) return ["ca. " + ZAHL(Math.round(n / 100) / 10) + (einheit === "g" ? " kg" : " l"), pl];
+      return ["ca. " + (n >= 50 ? Math.round(n / 10) * 10 : Math.max(5, Math.round(n / 5) * 5)) + " " + einheit, pl];
+    }
+    if (einheit === "EL" || einheit === "TL") return ["ca. " + ZAHL(Math.max(0.5, Math.round(n * 2) / 2)) + " " + einheit, pl];
+    if (einheit === "Prise") return ["1 Prise", pl];
+    const stk = Math.max(einheit === "Dose" ? 0.5 : 1, Math.round(n * 2) / 2);
+    const wort = { Dose: stk > 1 ? "Dosen" : "Dose", Bund: "Bund", Scheibe: stk > 1 ? "Scheiben" : "Scheibe" }[einheit];
+    return ["ca. " + ZAHL(stk) + (wort ? " " + wort : ""), stk > 1 ? pl : sg];
+  }
+  // Was eine Mengenangabe ungefähr in Gramm wiegt
+  function gramm(zahl, einheit, t) {
+    const u = (einheit || "").toLowerCase().replace(/\.$/, "");
+    const proStk = t ? (t[5] === "g" || t[5] === "ml" ? 100 : t[6]) : 100;
+    const tab = { g: 1, kg: 1000, ml: 1, l: 1000, el: t && t[5] === "EL" ? t[6] : 12, esslöffel: 12, tl: t && t[5] === "TL" ? t[6] : 5, teelöffel: 5,
+      prise: 0.5, prisen: 0.5, dose: t && t[5] === "Dose" ? t[6] : 400, dosen: t && t[5] === "Dose" ? t[6] : 400, packung: 250, packungen: 250, pck: 250,
+      becher: 200, bund: t && t[5] === "Bund" ? t[6] : 40, zehe: 5, zehen: 5, scheibe: t && t[5] === "Scheibe" ? t[6] : 30, scheiben: t && t[5] === "Scheibe" ? t[6] : 30,
+      tasse: 150, tassen: 150, handvoll: 30, cm: 5, glas: 300, gläser: 300 };
+    return zahl * (tab[u] ?? proStk);
+  }
+  const zahlLesen = (s) => { const m = String(s).match(/(\d+(?:[.,]\d+)?)\s*([½¼¾])?|([½¼¾])/); if (!m) return null; const fr = { "½": 0.5, "¼": 0.25, "¾": 0.75 }; return m[3] ? fr[m[3]] : parseFloat(m[1].replace(",", ".")) + (m[2] ? fr[m[2]] : 0); };
+  const finde = (text) => TAB.find((t) => t[0].test(text.toLowerCase()));
+
+  // Erstellt aus eigener Liste + Schritten die Einkaufsliste und schätzt kcal pro Portion
+  function schaetzen(zutatenText, schritteText, basis) {
+    const eigene = zutaten(zutatenText);
+    const liste = [];
+    let kcal = 0, bekannt = 0;
+    // 1) Deine eigenen Zeilen: Menge behalten, fehlende Menge schätzen
+    for (const [b, menge, name] of eigene) {
+      const t = finde(name);
+      if (!menge && t) {
+        const [m] = mengeText(t[4] * basis, t[5], name, name);
+        liste.push([t[3], m, name]); // dein eigener Name bleibt stehen
+        kcal += t[4] * basis * (t[5] === "g" || t[5] === "ml" ? 1 : t[6]) * t[7] / 100; bekannt++;
+      } else {
+        liste.push([t && b === "sonst" ? t[3] : b, menge, name]);
+        const z = zahlLesen(menge);
+        if (t && z != null) { kcal += gramm(z, (menge.match(/[a-zäöüß.]+$/i) || [""])[0], t) * t[7] / 100; bekannt++; }
+      }
+    }
+    // 2) Zutaten, die nur in den Schritten vorkommen, ergänzen
+    let text = " " + String(schritteText || "").toLowerCase() + " ";
+    for (const n of eigene.map((x) => x[2].toLowerCase())) { const t = finde(n); if (t) text = text.replace(new RegExp(t[0].source, "g"), " "); }
+    for (const t of TAB) {
+      const m = text.match(t[0]);
+      if (!m) continue;
+      const wort = m[0].replace(/^[^a-zäöüß]+/, "");
+      const start = m.index + (m[0].length - wort.length);
+      // Steht eine Menge direkt davor? (z. B. "200 g Linsen") – aber nicht "2 Minuten Zwiebeln"
+      const davor = text.slice(Math.max(0, start - 30), start);
+      let mm = davor.match(/(\d+(?:[.,]\d+)?|[½¼¾])\s*(g|kg|ml|l|el|tl|esslöffel|teelöffel|dosen?|bund|prisen?|scheiben?)?\.?\s+(?:[a-zäöüß-]+\s+)?$/);
+      if (mm && /minut|sekund|stund|grad|°|portion|stufe/.test(mm[0])) mm = null;
+      const sg = t[1] || gross(wort), pl = t[2] || gross(wort);
+      if (mm) {
+        const z = zahlLesen(mm[1]), e = mm[2] || "";
+        const einheit = { el: "EL", tl: "TL", esslöffel: "EL", teelöffel: "TL" }[e] || e;
+        liste.push([t[3], (mm[1] + (einheit ? " " + einheit : "")).trim(), !einheit && z > 1 ? pl : sg]);
+        kcal += gramm(z, e, t) * t[7] / 100;
+      } else {
+        const [menge, name] = mengeText(t[4] * basis, t[5], sg, pl);
+        liste.push([t[3], menge, name]);
+        kcal += t[4] * basis * (t[5] === "g" || t[5] === "ml" ? 1 : t[6]) * t[7] / 100;
+      }
+      bekannt++;
+      text = text.replace(new RegExp(t[0].source, "g"), " ");
+    }
+    return { liste, kcal: bekannt ? Math.round(kcal / basis / 10) * 10 : null };
+  }
+
   /* ---------- Rezepte ---------- */
   const PLATZHALTER = { t: "plate", food: "#ead08e", top: [["herbs", 4], ["dots", "#c98a3f", 10, 1.6]] };
   // Gespeicherte Rohdaten -> Rezept im selben Format wie die mitgelieferten
   // Eingetippter Text wird entschärft, damit er nie als HTML-Code wirkt
   const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function alsRezept(e) {
+    const basis = e.basis || 3;
+    const grob = schaetzen(e.zutatenText, e.schritteText, basis);
     return {
       id: e.id, eigen: true, entwurf: !!e.entwurf, land: "eigen", typ: e.typ || "gericht",
       name: h(e.name || "Rezept ohne Namen"), kurz: h(e.kurz || ""), zeit: e.zeit ?? null, kcal: e.kcal ?? null,
-      basis: e.basis || 3, laeden: e.laeden || [], bild: typeof e.bild === "string" && e.bild.startsWith("data:image/") ? e.bild : null,
-      z: zutaten(e.zutatenText).map(([b, m, n]) => [b, h(m), h(n)]),
+      kcalCa: e.kcal == null ? grob.kcal : null,
+      basis, laeden: e.laeden || [], bild: typeof e.bild === "string" && e.bild.startsWith("data:image/") ? e.bild : null,
+      z: grob.liste.map(([b, m, n]) => [b, h(m), h(n)]),
       s: schritte(e.schritteText).map(([t, min]) => (min ? [h(t), min] : [h(t)])),
       neu: {}, ger: [], art: PLATZHALTER,
     };
@@ -152,7 +324,7 @@ const Eigene = (() => {
 
         <div class="ed-row">
           <div><label class="ed-label" for="ed-zeit">Zeit (Min.)</label><input class="ed-field" id="ed-zeit" type="number" inputmode="numeric" min="1" max="600" value="${roh.zeit ?? ""}"></div>
-          <div><label class="ed-label" for="ed-kcal">kcal / Portion</label><input class="ed-field" id="ed-kcal" type="number" inputmode="numeric" min="0" max="5000" placeholder="optional" value="${roh.kcal ?? ""}"></div>
+          <div><label class="ed-label" for="ed-kcal">kcal / Portion</label><input class="ed-field" id="ed-kcal" type="number" inputmode="numeric" min="0" max="5000" placeholder="wird geschätzt" value="${roh.kcal ?? ""}"></div>
           <div><label class="ed-label" for="ed-basis">Portionen</label><input class="ed-field" id="ed-basis" type="number" inputmode="numeric" min="1" max="12" value="${roh.basis || 3}"></div>
         </div>
 
@@ -267,5 +439,5 @@ const Eigene = (() => {
     });
   }
 
-  return { liste, get, renderEditor, fragen };
+  return { liste, get, renderEditor, fragen, schaetzen };
 })();

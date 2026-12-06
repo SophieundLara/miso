@@ -241,7 +241,8 @@ const Eigene = (() => {
     const basis = e.basis || 3;
     const grob = schaetzen(e.zutatenText, e.schritteText, basis);
     return {
-      id: e.id, eigen: true, entwurf: !!e.entwurf, land: "eigen", typ: e.typ || "gericht",
+      id: e.id, eigen: true, entwurf: !!e.entwurf, land: "eigen", typ: e.typ || "",
+      naehr: { protein: e.protein ?? null, kh: e.kh ?? null, zucker: e.zucker ?? null, fett: e.fett ?? null },
       name: h(e.name || "Rezept ohne Namen"), kurz: h(e.kurz || ""), zeit: e.zeit ?? null, kcal: e.kcal ?? null,
       kcalCa: e.kcal == null ? grob.kcal : null,
       basis, laeden: e.laeden || [], bild: typeof e.bild === "string" && e.bild.startsWith("data:image/") ? e.bild : null,
@@ -328,13 +329,21 @@ const Eigene = (() => {
           <div><label class="ed-label" for="ed-basis">Portionen</label><input class="ed-field" id="ed-basis" type="number" inputmode="numeric" min="1" max="12" value="${roh.basis || 3}"></div>
         </div>
 
+        <span class="ed-label">Nährwerte pro Portion <span class="ed-opt">optional</span></span>
+        <div class="ed-row ed-row4">
+          <div><label class="ed-sub" for="ed-protein">Eiweiß (g)</label><input class="ed-field" id="ed-protein" type="text" inputmode="decimal" autocomplete="off" value="${roh.protein ?? ""}"></div>
+          <div><label class="ed-sub" for="ed-kh">Kohlenhydrate (g)</label><input class="ed-field" id="ed-kh" type="text" inputmode="decimal" autocomplete="off" value="${roh.kh ?? ""}"></div>
+          <div><label class="ed-sub" for="ed-zucker">davon Zucker (g)</label><input class="ed-field" id="ed-zucker" type="text" inputmode="decimal" autocomplete="off" value="${roh.zucker ?? ""}"></div>
+          <div><label class="ed-sub" for="ed-fett">Fett (g)</label><input class="ed-field" id="ed-fett" type="text" inputmode="decimal" autocomplete="off" value="${roh.fett ?? ""}"></div>
+        </div>
+
         <label class="ed-label" for="ed-zutaten">Einkaufsliste <span class="ed-opt">optional</span></label>
         <textarea class="ed-field ed-area" id="ed-zutaten" rows="6" placeholder="Eine Zutat pro Zeile, z. B.&#10;200 g Rote Linsen&#10;1 Dose Kokosmilch&#10;2 Zwiebeln">${esc(roh.zutatenText)}</textarea>
         <p class="ed-tip">Du musst hier nichts eintragen: Die Einkaufsliste wird automatisch aus deinen Schritten erstellt. Fehlende Mengen werden mit „ca.“ geschätzt.</p>
 
         <span class="ed-label">Schritte</span>
         <ol class="ed-steps" id="ed-steps"></ol>
-        <button class="ed-add-step" type="button" id="ed-add-step"><span aria-hidden="true">+</span> Schritt hinzufügen</button>
+        <button class="ed-add-step" type="button" id="ed-add-step"><span aria-hidden="true">${ICON_PLUS}</span> Schritt hinzufügen</button>
         <p class="ed-tip">Zeitangaben wie „15 Minuten“ werden im Kochmodus automatisch zu einem Timer.</p>
 
         <p class="ed-error" id="ed-error" hidden></p>
@@ -350,7 +359,7 @@ const Eigene = (() => {
     const fotoZeigen = () => {
       $d("#ed-photo").innerHTML = roh.bild
         ? `<img src="${roh.bild}" alt=""><span class="ed-photo-tag">Foto ändern</span>`
-        : `<span class="ed-plus">+</span><span>Foto hinzufügen (optional)</span>`;
+        : `<span class="ed-plus">${ICON_PLUS}</span><span>Foto hinzufügen (optional)</span>`;
       $d("#ed-photo").classList.toggle("has", !!roh.bild);
     };
     fotoZeigen();
@@ -406,12 +415,20 @@ const Eigene = (() => {
       roh.zeit = zahlOder($d("#ed-zeit").value, 1, 600);
       roh.kcal = zahlOder($d("#ed-kcal").value, 0, 5000);
       roh.basis = zahlOder($d("#ed-basis").value, 1, 12) || 3;
+      const gramm = (sel, max) => { const v = $d(sel).value.replace(",", "."); const n = Math.round(Number(v) * 10) / 10; return v !== "" && Number.isFinite(n) && n >= 0 && n <= max ? n : null; };
+      roh.protein = gramm("#ed-protein", 500); roh.kh = gramm("#ed-kh", 1000); roh.zucker = gramm("#ed-zucker", 1000); roh.fett = gramm("#ed-fett", 500);
       roh.zutatenText = $d("#ed-zutaten").value.trim();
       // Jedes Feld ist ein Schritt (Zeilenumbrüche innerhalb eines Feldes werden zu Leerzeichen)
       roh.schritteText = [...stepsBox.querySelectorAll("textarea")].map((t) => t.value.replace(/\s*\n+\s*/g, " ").trim()).filter(Boolean).join("\n");
     };
+    // Ohne Namen heißt ein Rezept „Rezept 1“, „Rezept 2“, … (fortlaufend)
+    const naechsterName = () => {
+      const nummern = laden().filter((x) => x.id !== roh.id).map((x) => (String(x.name || "").match(/^Rezept (\d+)$/) || [])[1]).filter(Boolean).map(Number);
+      return "Rezept " + (Math.max(0, ...nummern) + 1);
+    };
     const ablegen = (entwurf) => {
       roh.entwurf = entwurf;
+      if (!roh.name) roh.name = naechsterName();
       if (!speichern(roh)) { fehler("Der Speicher ist voll. Entferne bei einem anderen Rezept das Foto oder lösche alte Entwürfe."); return false; }
       return true;
     };
@@ -423,11 +440,7 @@ const Eigene = (() => {
     $d("#ed-form").addEventListener("submit", (e) => {
       e.preventDefault();
       einsammeln();
-      const fehlt = [];
-      if (!roh.name) fehlt.push("einen Namen");
-      if (!roh.typ) fehlt.push("eine Kategorie");
-      if (!schritte(roh.schritteText).length) fehlt.push("mindestens einen Schritt");
-      if (fehlt.length) return fehler(`Zum Speichern fehlt noch ${fehlt.join(", ").replace(/, ([^,]*)$/, " und $1")}. Du kannst es auch als Entwurf speichern.`);
+      // Keine Pflichtfelder: Unvollständiges wird einfach gespeichert
       if (ablegen(false)) location.hash = "#r/" + roh.id;
     });
     $d("#ed-delete")?.addEventListener("click", async () => {

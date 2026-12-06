@@ -122,3 +122,31 @@
 .g-del { background: #c4473f; color: #fff; }
 .g-ok { background: var(--ink); color: var(--paper); }
 @media (prefers-reduced-motion: reduce) { .glass-modal, .glass-dialog { transition: none; } }
+
+/* ---------- Plus/Minus als Grafik: immer mittig ---------- */
+.ico-pm { width: 55%; height: 55%; display: block; }
+.step-row button, .tbtn, .add-plus, .ed-plus, .ed-add-step span, .boost .bi, .add-btn { display: grid; place-items: center; padding: 0; }
+.step-row button .ico-pm { width: 16px; height: 16px; }
+.tbtn .ico-pm { width: 20px; height: 20px; }
+.add-plus .ico-pm { width: 30px; height: 30px; }
+.ed-plus .ico-pm { width: 26px; height: 26px; }
+.ed-add-step span .ico-pm { width: 16px; height: 16px; }
+.boost .bi .ico-pm { width: 12px; height: 12px; }
+.add-btn .ico-pm { width: 22px; height: 22px; }
+
+/* ---------- Nährwerte ---------- */
+.naehr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.naehr > div { background: var(--card); border-radius: 12px; padding: 8px 4px; text-align: center; box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.naehr b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+.naehr small { display: block; font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-row4 { grid-template-columns: 1fr 1fr; }
+.ed-sub { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+
+/* ---------- Zutaten in Kochschritten abhaken ---------- */
+.zcheck { display: inline-flex; vertical-align: -4px; margin: 0 4px 0 1px; cursor: pointer; }
+.zcheck input { position: absolute; opacity: 0; pointer-events: none; }
+.zcheck .bx { width: 20px; height: 20px; }
+.zcheck .bx::after { width: 5px; height: 9px; border-width: 0 2px 2px 0; margin-top: -2px; }
+.zcheck input:checked + .bx, .ktile.done .zcheck .bx { background: var(--c); box-shadow: none; }
+.zcheck input:checked + .bx::after, .ktile.done .zcheck .bx::after { transform: rotate(45deg) scale(1); }
+.ktile.done .zcheck { pointer-events: none; }

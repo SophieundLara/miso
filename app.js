@@ -37,6 +37,9 @@ document.addEventListener("error", (e) => {
   }
 }, true);
 
+// Plus und Minus als Grafik, damit sie in jedem Knopf genau mittig sitzen
+const ICON_PLUS = `<svg class="ico-pm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+const ICON_MINUS = `<svg class="ico-pm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>`;
 const ICON_BACK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`;
 
 /* =================================================================
@@ -138,7 +141,7 @@ const Boost = {
   kcal: (r) => r.kcal + Boost.liste(r.id).filter((b) => Boost.an(r.id).has(b.i)).reduce((a, b) => a + b.kcal, 0),
   knopf: (b, aktiv) =>
     `<button class="boost ${aktiv ? "on" : ""}" data-boost="${b.i}" aria-pressed="${aktiv}">
-      <span class="bi">${aktiv ? "✓" : "+"}</span>${b.name}<span class="bk">+${b.kcal} kcal</span></button>`,
+      <span class="bi">${aktiv ? "✓" : ICON_PLUS}</span>${b.name}<span class="bk">+${b.kcal} kcal</span></button>`,
 };
 
 /* =================================================================
@@ -147,6 +150,7 @@ const Boost = {
 function renderTabs() {
   const eigen = state.mode === "eigene";
   $("#mode-btn").setAttribute("aria-pressed", eigen);
+  $("#mode-btn span").textContent = eigen ? "Andere Rezepte" : "Meine Rezepte";
   $("#tabs").hidden = eigen;
   $("#tabs").innerHTML = Object.entries(LAENDER)
     .map(([k, v]) =>
@@ -216,7 +220,7 @@ function renderGrid() {
   if (state.mode === "eigene") {
     // Erstes Feld: leere weiße Karte zum Anlegen, danach die eigenen Rezepte
     const neu = `<a class="card add-card" href="#neu">
-      <div class="pic"><span class="add-plus" aria-hidden="true">+</span></div>
+      <div class="pic"><span class="add-plus" aria-hidden="true">${ICON_PLUS}</span></div>
       <div class="body">
         <div class="kicker">Neu</div>
         <h3>Eigenes Rezept</h3>
@@ -236,6 +240,19 @@ function renderGrid() {
 /* =================================================================
    Rezeptseite mit Portionen, Boostern und Einkaufsliste
    ================================================================= */
+// Nährwerte pro Portion (bei eigenen Rezepten, wenn eingetragen)
+function naehrHtml(r) {
+  const n = r.naehr;
+  if (!n || [n.protein, n.kh, n.zucker, n.fett].every((v) => v == null)) return "";
+  const g = (v) => (v == null ? "–" : String(v).replace(".", ",") + " g");
+  return `<div class="naehr" aria-label="Nährwerte pro Portion">
+    <div><b>${g(n.protein)}</b><small>Eiweiß</small></div>
+    <div><b>${g(n.kh)}</b><small>Kohlenhydrate</small></div>
+    <div><b>${g(n.zucker)}</b><small>davon Zucker</small></div>
+    <div><b>${g(n.fett)}</b><small>Fett</small></div>
+  </div>`;
+}
+
 function renderDetail(r, d) {
   const l = landVon(r);
   d.style.setProperty("--c", l.farbe);
@@ -245,7 +262,7 @@ function renderDetail(r, d) {
     <a class="icon-btn" href="#" aria-label="Zurück" style="left:max(14px, calc(50% - 246px))">${ICON_BACK}</a>
     <div class="hero-pic">${photo(r, true)}</div>
     <div class="sheet">
-      <div class="kicker">${l.name} · ${TYPEN[r.typ]}</div>
+      <div class="kicker">${l.name} · ${TYPEN[r.typ] || "Ohne Kategorie"}</div>
       <h2>${r.name}</h2>
       <p class="desc">${r.kurz}</p>
       <div class="stats">
@@ -253,13 +270,14 @@ function renderDetail(r, d) {
         <div class="stat"><b id="kcal"></b><small>kcal pro Portion</small></div>
         <div class="stat stepper">
           <div class="step-row">
-            <button data-p="-1" aria-label="Eine Portion weniger">−</button>
+            <button data-p="-1" aria-label="Eine Portion weniger">${ICON_MINUS}</button>
             <b id="pcount"></b>
-            <button data-p="1" aria-label="Eine Portion mehr">+</button>
+            <button data-p="1" aria-label="Eine Portion mehr">${ICON_PLUS}</button>
           </div>
           <small>Portionen</small>
         </div>
       </div>
+      ${naehrHtml(r)}
       ${r.vorher ? `<div class="callout"><b>Vorher wissen:</b> ${r.vorher}</div>` : ""}
 
       ${boosts.length ? `<div class="boost-box"><div class="boost-title">✨ Kalorien-Booster <small>optional</small></div>
@@ -269,7 +287,6 @@ function renderDetail(r, d) {
         <div class="box-head"><h3>Einkaufsliste</h3>${badges(r.laeden)}</div>
         <div class="progress"><div class="bar"><i id="bar"></i></div><span id="count"></span></div>
         <div id="shoplist"></div>
-        <div class="done-msg" id="done">Alles im Korb – ab nach Hause!</div>
         ${Object.keys(r.neu).length ? `<p class="tip"><span class="star">✦</span> neue Zutat – kurz erklärt</p>` : ""}
       </section>
 
@@ -306,25 +323,20 @@ function renderDetail(r, d) {
       : `<p class="tip">Für dieses Rezept gibt es noch keine Einkaufsliste. Schreib die Zutaten unter „Rezept bearbeiten“ in die Einkaufsliste oder erwähne sie in den Schritten.</p>`;
     const got = new Set(store.get(key, []).map(String));
     d.querySelectorAll("#shoplist input").forEach((cb) => (cb.checked = got.has(cb.dataset.k)));
-    update(false);
+    update();
   };
 
-  let warFertig = false;
-  const update = (feiern) => {
+  const update = () => {
     const alle = [...d.querySelectorAll("#shoplist input")];
     $(".progress", d).hidden = !alle.length;
-    if (!alle.length) { $("#done", d).classList.remove("show"); return; }
+    if (!alle.length) return;
     const got = alle.filter((cb) => cb.checked).map((cb) => cb.dataset.k);
     store.set(key, got);
-    const fertig = got.length === alle.length;
     $("#bar", d).style.width = (got.length / alle.length) * 100 + "%";
     $("#count", d).textContent = `${got.length} von ${alle.length} im Korb`;
-    $("#done", d).classList.toggle("show", fertig);
-    if (feiern && fertig && !warFertig) Konfetti.regnen();
-    warFertig = fertig;
   };
 
-  d.addEventListener("change", (e) => { if (e.target.closest("#shoplist")) update(true); });
+  d.addEventListener("change", (e) => { if (e.target.closest("#shoplist")) update(); });
   d.addEventListener("click", (e) => {
     const p = e.target.closest("[data-p]");
     if (p) {
@@ -340,19 +352,64 @@ function renderDetail(r, d) {
 /* =================================================================
    Kochmodus: Bild oben, Schritte als Kacheln, ganze Kachel = erledigt
    ================================================================= */
+/* Zutaten in einem Kochschritt finden und einen Kreis zum Abhaken davorsetzen.
+   Gesucht wird nach dem Wortstamm jeder Zutat aus der Einkaufsliste (z. B. „zwiebel“ für „Zwiebeln“). */
+const FUELLWORT = /^(gerieb|gehack|frisch|reif|ganz|trocken|passiert|gemahl|getrock|geröst|natur|option|weiß|rot|dick|klein|groß|ohne|mit|und|oder|aus|der|die|das|zum|bio|scharf|körnig|ungesüß|extra|dünn|scheib|packung|dose|stück|gezucker|ca)/;
+function zutatStaemme(name) {
+  return String(name).toLowerCase().replace(/&[a-z#0-9]+;/g, " ").split(/[\s,()\-–/]+/)
+    .filter((w) => w && w.length >= 2 && !/^\d/.test(w) && !FUELLWORT.test(w))
+    // Wortstamm, und bei langen Wörtern zusätzlich der Anfang („Knoblauchzehen“ findet auch „Knoblauch“)
+    .flatMap((w) => [w.length > 5 ? w.replace(/(en|n|s|e)$/, "") : w, ...(w.length > 9 ? [w.slice(0, 7)] : [])]);
+}
+function zutatenKreise(html, schritt, zutaten, gecheckt) {
+  const teile = html.split(/(<[^>]+>)/);
+  const marken = []; // [Teil-Index, Zeichen-Position, Zutat-Index]
+  zutaten.forEach(([, , name], zi) => {
+    const staemme = zutatStaemme(name);
+    if (!staemme.length) return;
+    let gold = 0;
+    for (let ti = 0; ti < teile.length; ti++) {
+      const t = teile[ti];
+      if (t.startsWith("<")) { if (/^<span class="gold"/.test(t)) gold++; else if (t === "</span>" && gold) gold--; continue; }
+      if (gold) continue;
+      const klein = t.toLowerCase();
+      let pos = -1;
+      for (const s of staemme) {
+        const re = new RegExp("(^|[^a-zäöüß])" + s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (s.length < 3 ? "(?![a-zäöüß])" : ""));
+        const m = klein.match(re);
+        if (m && (pos < 0 || m.index + m[1].length < pos)) pos = m.index + m[1].length;
+      }
+      if (pos < 0) continue;
+      // Steht die Zutat in einer fetten Mengenangabe, kommt der Kreis vor die ganze Angabe
+      if (teile[ti - 1] === "<b>") marken.push([ti - 1, 0, zi]);
+      else marken.push([ti, pos, zi]);
+      break;
+    }
+  });
+  // Von hinten einsetzen, damit die Positionen stimmen
+  marken.sort((a, b) => b[0] - a[0] || b[1] - a[1]).forEach(([ti, pos, zi]) => {
+    const k = `${schritt}:${zi}`;
+    const kreis = `<label class="zcheck"><input type="checkbox" data-zk="${k}"${gecheckt.has(k) ? " checked" : ""} aria-label="Zutat abhaken"><span class="bx"></span></label>`;
+    teile[ti] = teile[ti].slice(0, pos) + kreis + teile[ti].slice(pos);
+  });
+  return teile.join("");
+}
+
 function renderCook(r, d) {
   const l = landVon(r);
   d.style.setProperty("--c", l.farbe);
   const key = "miso-cook-" + r.id;
   const done = new Set(store.get(key, []).filter((k) => /^\d+$/.test(k)));
+  const zKey = "miso-zutat-" + r.id;
+  const zHaken = new Set(store.get(zKey, []));
   const p = portionen(r.id), f = p / (r.basis || BASIS);
   const boosts = Boost.liste(r.id);
 
-  // Schritt-Text inkl. eingeschalteter Booster (in Gold)
+  // Schritt-Text inkl. eingeschalteter Booster (in Gold) und Kreisen vor den Zutaten
   const stepText = (i) => {
     const an = Boost.an(r.id);
     const extra = boosts.filter((b) => b.s === i && an.has(b.i)).map((b) => ` <span class="gold">${Menge.schritt(b.satz, f)}</span>`).join("");
-    return Menge.schritt(r.s[i][0], f) + extra;
+    return zutatenKreise(Menge.schritt(r.s[i][0], f) + extra, i, r.z, zHaken);
   };
   const stepBoosts = (i) => {
     const an = Boost.an(r.id), hier = boosts.filter((b) => b.s === i);
@@ -363,7 +420,7 @@ function renderCook(r, d) {
     <a class="icon-btn" href="#r/${r.id}" aria-label="Zurück zum Rezept" style="left:max(14px, calc(50% - 246px))">${ICON_BACK}</a>
     <div class="hero-pic">${photo(r, true)}</div>
     <div class="sheet">
-      <div class="kicker">${l.name} · ${TYPEN[r.typ]}</div>
+      <div class="kicker">${l.name} · ${TYPEN[r.typ] || "Ohne Kategorie"}</div>
       <h2>${r.name}</h2>
       <p class="desc">${r.kurz}</p>
       <div class="cook-progress"><div class="bar"><i id="kbar"></i></div><span id="kcount"></span></div>
@@ -394,9 +451,9 @@ function renderCook(r, d) {
       if (!isDone && !current) current = t;
     });
     if (current) current.classList.add("current");
-    $("#kcount", d).textContent = `${done.size} von ${all.length} Schritten`;
-    $("#kbar", d).style.width = (done.size / all.length) * 100 + "%";
-    $("#kfinish", d).classList.toggle("show", done.size === all.length);
+    $("#kcount", d).textContent = all.length ? `${done.size} von ${all.length} Schritten` : "Für dieses Rezept gibt es noch keine Schritte.";
+    $("#kbar", d).style.width = (all.length ? (done.size / all.length) * 100 : 0) + "%";
+    $("#kfinish", d).classList.toggle("show", !!all.length && done.size === all.length);
     store.set(key, [...done]);
   };
 
@@ -404,13 +461,21 @@ function renderCook(r, d) {
     const k = tile.dataset.k;
     done.has(k) ? done.delete(k) : done.add(k);
     update();
-    if (done.size === all.length) {
+    if (all.length && done.size === all.length) {
       Konfetti.regnen();
       setTimeout(() => $("#kfinish", d).scrollIntoView({ behavior: "smooth", block: "nearest" }), 100);
     }
   };
 
+  // Einzelne Zutat abhaken (eigener Stand, bleibt erhalten, wenn die ganze Kachel wieder geöffnet wird)
+  d.addEventListener("change", (e) => {
+    const z = e.target.closest("[data-zk]");
+    if (!z) return;
+    z.checked ? zHaken.add(z.dataset.zk) : zHaken.delete(z.dataset.zk);
+    store.set(zKey, [...zHaken]);
+  });
   d.addEventListener("click", (e) => {
+    if (e.target.closest(".zcheck")) return; // Kreis antippen ≠ ganze Kachel
     if (e.target.closest(".timer")) return Timers.click(e);
     const b = e.target.closest("[data-boost]");
     if (b) {
@@ -425,9 +490,13 @@ function renderCook(r, d) {
   });
   d.addEventListener("keydown", (e) => {
     const tile = e.target.closest(".ktile");
-    if (tile && (e.key === "Enter" || e.key === " ") && !e.target.closest(".timer, .boost")) { e.preventDefault(); toggle(tile); }
+    if (tile && (e.key === "Enter" || e.key === " ") && !e.target.closest(".timer, .boost, .zcheck")) { e.preventDefault(); toggle(tile); }
   });
-  $("#kreset", d).onclick = () => { done.clear(); update(); d.scrollTo({ top: 0, behavior: "smooth" }); };
+  $("#kreset", d).onclick = () => {
+    done.clear(); zHaken.clear(); store.set(zKey, []);
+    all.forEach((t) => ($(".ktext", t).innerHTML = stepText(+t.dataset.k)));
+    update(); d.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   update();
   Timers.paint();
@@ -470,9 +539,9 @@ const Timers = (() => {
     const t = get(key, min, label);
     return `<div class="timer" data-timer="${key}">
       <div class="trow">
-        <button class="tbtn" data-act="minus" aria-label="${stepLabel(t)} weniger">−</button>
+        <button class="tbtn" data-act="minus" aria-label="${stepLabel(t)} weniger">${ICON_MINUS}</button>
         <button class="tmain" data-act="toggle"><span class="tico"></span><span class="tt">${fmt(remaining(t))}</span></button>
-        <button class="tbtn" data-act="plus" aria-label="${stepLabel(t)} mehr">+</button>
+        <button class="tbtn" data-act="plus" aria-label="${stepLabel(t)} mehr">${ICON_PLUS}</button>
         <button class="tbtn treset" data-act="stop" aria-label="Timer abbrechen">✕</button>
       </div>
       <div class="trec"></div>
@@ -719,7 +788,7 @@ function renderDiary(d) {
             <ul class="entries" id="e-${k}">${eintraege(k)}</ul>
             ${istHeute ? `<form class="add" id="add">
               <input id="was" type="text" placeholder="Was isst du gerade?" autocomplete="off" enterkeyhint="done">
-              <button class="btn btn-cook add-btn" type="submit" aria-label="Eintragen">+</button>
+              <button class="btn btn-cook add-btn" type="submit" aria-label="Eintragen">${ICON_PLUS}</button>
             </form>` : ""}
           </div>
         </section>`;

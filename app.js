@@ -361,9 +361,13 @@ function zutatStaemme(name) {
     // Wortstamm, und bei langen Wörtern zusätzlich der Anfang („Knoblauchzehen“ findet auch „Knoblauch“)
     .flatMap((w) => [w.length > 5 ? w.replace(/(en|n|s|e)$/, "") : w, ...(w.length > 9 ? [w.slice(0, 7)] : [])]);
 }
+// Menge direkt vor einer Zutat im normalen Text, z. B. "200 g " vor "Linsen"
+const MENGE_DAVOR = /(?:\d+(?:[.,]\d+)?\s*[½¼¾]?|[½¼¾])\s*(?:g|kg|ml|l|el|tl|esslöffel|teelöffel|dosen?|bund|prisen?|scheiben?|stück|zehen?|packungen?)?\.?\s+$/i;
 function zutatenKreise(html, schritt, zutaten, gecheckt) {
   const teile = html.split(/(<[^>]+>)/);
-  const marken = []; // [Teil-Index, Zeichen-Position, Zutat-Index]
+  const fett = new Set();   // fette Mengenangaben, die schon eine Zutat haben
+  const stellen = {};       // Teil-Index -> [[Anfang, Ende, Zutat-Index]] im normalen Text
+  const umschliessen = [];  // [Index von <b>, Index von </b>, Zutat-Index]
   zutaten.forEach(([, , name], zi) => {
     const staemme = zutatStaemme(name);
     if (!staemme.length) return;
@@ -380,18 +384,34 @@ function zutatenKreise(html, schritt, zutaten, gecheckt) {
         if (m && (pos < 0 || m.index + m[1].length < pos)) pos = m.index + m[1].length;
       }
       if (pos < 0) continue;
-      // Steht die Zutat in einer fetten Mengenangabe, kommt der Kreis vor die ganze Angabe
-      if (teile[ti - 1] === "<b>") marken.push([ti - 1, 0, zi]);
-      else marken.push([ti, pos, zi]);
+      if (teile[ti - 1] === "<b>" && teile[ti + 1] === "</b>") {
+        // Fette Mengenangabe ("200 g Guanciale"): die ganze Angabe wird antippbar
+        if (fett.has(ti)) continue;
+        fett.add(ti); umschliessen.push([ti - 1, ti + 1, zi]);
+      } else {
+        // Normaler Text: Kreis vor eine Menge davor (falls vorhanden), sonst vor das Wort
+        let start = pos;
+        const mm = t.slice(0, pos).match(MENGE_DAVOR);
+        if (mm) start = pos - mm[0].length;
+        const ende = pos + (t.slice(pos).match(/^[^\s.,;:!?()]+/) || [""])[0].length;
+        const liste = (stellen[ti] ||= []);
+        if (liste.some(([a, b]) => start < b && ende > a)) continue;
+        liste.push([start, ende, zi]);
+      }
       break;
     }
   });
-  // Von hinten einsetzen, damit die Positionen stimmen
-  marken.sort((a, b) => b[0] - a[0] || b[1] - a[1]).forEach(([ti, pos, zi]) => {
+  const auf = (zi) => {
     const k = `${schritt}:${zi}`;
-    const kreis = `<label class="zcheck"><input type="checkbox" data-zk="${k}"${gecheckt.has(k) ? " checked" : ""} aria-label="Zutat abhaken"><span class="bx"></span></label>`;
-    teile[ti] = teile[ti].slice(0, pos) + kreis + teile[ti].slice(pos);
-  });
+    return `<label class="zcheck"><input type="checkbox" data-zk="${k}"${gecheckt.has(k) ? " checked" : ""} aria-label="Zutat abhaken"><span class="bx"></span><span class="ztxt">`;
+  };
+  // Im normalen Text von hinten einsetzen, damit die Positionen stimmen
+  for (const [ti, liste] of Object.entries(stellen)) {
+    let t = teile[ti];
+    liste.sort((a, b) => b[0] - a[0]).forEach(([a, b, zi]) => { t = t.slice(0, a) + auf(zi) + t.slice(a, b) + "</span></label>" + t.slice(b); });
+    teile[ti] = t;
+  }
+  umschliessen.forEach(([vor, nach, zi]) => { teile[vor] = auf(zi) + teile[vor]; teile[nach] = teile[nach] + "</span></label>"; });
   return teile.join("");
 }
 
@@ -494,6 +514,7 @@ function renderCook(r, d) {
   });
   $("#kreset", d).onclick = () => {
     done.clear(); zHaken.clear(); store.set(zKey, []);
+    store.set("miso-shop-" + r.id, []); // auch die Einkaufsliste wieder leeren
     all.forEach((t) => ($(".ktext", t).innerHTML = stepText(+t.dataset.k)));
     update(); d.scrollTo({ top: 0, behavior: "smooth" });
   };

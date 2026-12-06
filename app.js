@@ -14,6 +14,19 @@ const find = (id) => REZEPTE.find((x) => x.id === id) || Eigene.get(id);
 const landVon = (r) => LAENDER[r.land] || EIGEN_LAND;
 const BASIS = 3; // Grundmenge in recipes.js = 3 Portionen
 
+// Importierte Rezeptideen: von MISO ergänzte Angaben farbig markieren
+const erg = (r, feld, html) => (r.erg?.includes(feld) ? `<span class="erg">${html}</span>` : html);
+const kueche = (r) => erg(r, "land", r.kueche || landVon(r).name);
+const zeitKurz = (r) => erg(r, "zeit", `${r.zeit ?? "–"} Min.${r.zeitText ? "+" : ""}`);
+const kcalText = (r) => (r.kcal == null ? (r.kcalCa ? "ca. " + r.kcalCa : "–") : r.kcal);
+// Fotoquelle aus image-manifest.json
+function fotoQuelle(q, klein = false) {
+  const [url, seite] = q || [];
+  const txt = url ? `<a href="${url}" target="_blank" rel="noopener">${seite} ↗</a>` : seite ? seite : "aus der mitgelieferten Bildsammlung (keine Quelle angegeben)";
+  return `<p class="foto-quelle${klein ? " klein" : ""}">📷 Foto: ${txt}</p>`;
+}
+const ERG_LEGENDE = `<p class="erg-legende"><span class="erg-dot"></span>Farbig markiert = von MISO ergänzt (Mengen, Schritte und fehlende Angaben). Alles andere stammt aus der Rezeptidee; kcal sind Schätzwerte.</p>`;
+
 // Filter: mehrere Länder gleichzeitig (leer = alle)
 const saved = store.get("miso-filter2", null);
 const state = { lands: saved?.lands || [], typ: saved?.typ || "alle", mode: saved?.mode || "alle" };
@@ -206,10 +219,10 @@ function karte(r) {
   return `<a class="card ${r.entwurf ? "entwurf" : ""}" href="${r.entwurf ? "#edit/" : "#r/"}${r.id}" style="--c:${l.farbe}">
     <div class="pic">${photo(r)}${r.entwurf ? `<span class="draft-tag">Entwurf</span>` : ""}</div>
     <div class="body">
-      <div class="kicker">${l.name} · ${TYPEN[r.typ] || "Ohne Kategorie"}</div>
+      <div class="kicker">${kueche(r)} · ${TYPEN[r.typ] || "Ohne Kategorie"}</div>
       <h3>${r.name}</h3>
-      <p class="kurz">${r.kurz}</p>
-      <div class="meta"><span>⏱ ${r.zeit ?? "–"} Min.</span><span>🔥 ${r.kcal ?? (r.kcalCa ? "ca. " + r.kcalCa : "–")} kcal</span></div>
+      <p class="kurz">${erg(r, "kurz", r.kurz)}</p>
+      <div class="meta"><span>⏱ ${zeitKurz(r)}</span><span>🔥 ${erg(r, "kcal", kcalText(r))} kcal</span></div>
       ${badges(r.laeden)}
     </div>
   </a>`;
@@ -253,6 +266,22 @@ function naehrHtml(r) {
   </div>`;
 }
 
+// Zusammengeführte Rezeptidee als Variante eines vorhandenen Rezepts
+function varianteHtml(v) {
+  return `<div class="variante">
+    <img src="${v.bild}" alt="${v.name}" loading="lazy" decoding="async">
+    <div>
+      <div class="kicker">Variante · ${v.kueche} · ${v.zeit} · ca. ${v.kcalCa} kcal</div>
+      <h4>${v.name}</h4>
+      <p>${v.kurz}</p>
+      <p><b>Besondere Zutat:</b> ${v.besonders} <span class="star">✦</span> <small>${v.erklaerung}</small></p>
+      <p><b>Einkaufstipp:</b> ${v.hinweis}</p>
+      <p class="erg">${v.tausch}</p>
+      ${fotoQuelle(v.quelle, true)}
+    </div>
+  </div>`;
+}
+
 function renderDetail(r, d) {
   const l = landVon(r);
   d.style.setProperty("--c", l.farbe);
@@ -260,14 +289,15 @@ function renderDetail(r, d) {
 
   d.innerHTML = `<div class="sheet-wrap">
     <a class="icon-btn" href="#" aria-label="Zurück" style="left:max(14px, calc(50% - 246px))">${ICON_BACK}</a>
-    <div class="hero-pic">${photo(r, true)}</div>
+    <div class="hero-pic${r.import ? " voll" : ""}">${photo(r, true)}</div>
     <div class="sheet">
-      <div class="kicker">${l.name} · ${TYPEN[r.typ] || "Ohne Kategorie"}</div>
+      <div class="kicker">${kueche(r)} · ${TYPEN[r.typ] || "Ohne Kategorie"}</div>
       <h2>${r.name}</h2>
-      <p class="desc">${r.kurz}</p>
+      <p class="desc">${erg(r, "kurz", r.kurz)}</p>
+      ${r.import ? fotoQuelle(r.quelle) : ""}
       <div class="stats">
-        <div class="stat"><b>${r.zeit ?? "–"} Min.</b><small>${r.aktiv < r.zeit ? `davon ${r.aktiv} aktiv` : "Zeit"}</small></div>
-        <div class="stat"><b id="kcal"></b><small>kcal pro Portion</small></div>
+        <div class="stat"><b>${erg(r, "zeit", (r.zeit ?? "–") + " Min.")}</b><small>${r.zeitText || (r.aktiv < r.zeit ? `davon ${r.aktiv} aktiv` : "Zeit")}</small></div>
+        <div class="stat"><b id="kcal"${r.erg?.includes("kcal") ? ' class="erg"' : ""}></b><small>kcal pro Portion${r.import ? " (geschätzt)" : ""}</small></div>
         <div class="stat stepper">
           <div class="step-row">
             <button data-p="-1" aria-label="Eine Portion weniger">${ICON_MINUS}</button>
@@ -278,19 +308,22 @@ function renderDetail(r, d) {
         </div>
       </div>
       ${naehrHtml(r)}
-      ${r.vorher ? `<div class="callout"><b>Vorher wissen:</b> ${r.vorher}</div>` : ""}
+      ${r.import ? ERG_LEGENDE : ""}
+      ${r.vorher ? `<div class="callout"><b>Vorher wissen:</b> ${r.import ? `<span class="erg">${r.vorher}</span>` : r.vorher}</div>` : ""}
+      ${r.besonders || r.hinweis ? `<div class="idee">${r.besonders ? `<p><b>Besondere Zutat:</b> ${r.besonders}</p>` : ""}${r.hinweis ? `<p><b>Einkaufstipp:</b> ${r.hinweis}</p>` : ""}</div>` : ""}
+      ${r.variante ? varianteHtml(r.variante) : ""}
 
       ${boosts.length ? `<div class="boost-box"><div class="boost-title">✨ Kalorien-Booster <small>optional</small></div>
         <div class="boosts" id="boosts"></div></div>` : ""}
 
       <section class="box">
-        <div class="box-head"><h3>Einkaufsliste</h3>${badges(r.laeden)}</div>
+        <div class="box-head"><h3>Einkaufsliste</h3>${erg(r, "laeden", badges(r.laeden))}</div>
         <div class="progress"><div class="bar"><i id="bar"></i></div><span id="count"></span></div>
         <div id="shoplist"></div>
         ${Object.keys(r.neu).length ? `<p class="tip"><span class="star">✦</span> neue Zutat – kurz erklärt</p>` : ""}
       </section>
 
-      ${r.ger.length ? `<p class="gear-line"><b>Du brauchst:</b> ${r.ger.join(" · ")}</p>` : ""}
+      ${r.ger.length ? `<p class="gear-line"><b>Du brauchst:</b> ${r.import ? `<span class="erg">${r.ger.join(" · ")}</span>` : r.ger.join(" · ")}</p>` : ""}
       <a class="btn btn-cook" href="#k/${r.id}">Jetzt kochen <span aria-hidden="true">→</span></a>
       ${r.eigen ? `<a class="btn btn-ghost" href="#edit/${r.id}">Rezept bearbeiten</a>` : ""}
     </div>
@@ -301,19 +334,19 @@ function renderDetail(r, d) {
   const drawList = () => {
     const p = portionen(r.id), f = p / (r.basis || BASIS), an = Boost.an(r.id);
     $("#pcount", d).textContent = p;
-    $("#kcal", d).textContent = r.kcal == null ? (r.kcalCa ? "ca. " + r.kcalCa : "–") : Boost.kcal(r);
+    $("#kcal", d).textContent = r.kcal == null ? kcalText(r) : Boost.kcal(r);
     if (boosts.length) $("#boosts", d).innerHTML = boosts.map((b) => Boost.knopf(b, an.has(b.i))).join("");
 
     const groups = {};
-    r.z.forEach(([g, menge, name, fest], i) => (groups[g] ||= []).push({ ...Menge.zutat(menge, name, f, fest), orig: name, k: String(i) }));
+    r.z.forEach(([g, menge, name, fest, ausIdee], i) => (groups[g] ||= []).push({ ...Menge.zutat(menge, name, f, fest), orig: name, k: String(i), ergM: r.import, ergN: r.import && !ausIdee }));
     boosts.filter((b) => an.has(b.i)).forEach((b) =>
       (groups[b.bereich] ||= []).push({ ...Menge.zutat(b.menge, b.zutat, f), orig: "", k: "b" + b.i, gold: true }));
 
-    const item = ({ menge, name, orig, k, gold }) => {
+    const item = ({ menge, name, orig, k, gold, ergM, ergN }) => {
       const info = r.neu[orig];
       return `<label class="check ${gold ? "gold-item" : ""}">
         <input type="checkbox" data-k="${k}"><span class="bx"></span>
-        <span class="txt"><span class="name"><span class="amt">${menge}</span> ${name}${info ? ' <span class="star" title="Neu für dich">✦</span>' : ""}${gold ? ' <span class="gold-tag">Booster</span>' : ""}</span>
+        <span class="txt"><span class="name"><span class="amt${ergM ? " erg" : ""}">${menge}</span> ${ergN ? `<span class="erg">${name}</span>` : name}${info ? ' <span class="star" title="Neu für dich">✦</span>' : ""}${gold ? ' <span class="gold-tag">Booster</span>' : ""}</span>
         ${info ? `<span class="note">${info}</span>` : ""}</span></label>`;
     };
     $("#shoplist", d).innerHTML = Object.keys(groups).length
@@ -438,16 +471,17 @@ function renderCook(r, d) {
 
   d.innerHTML = `<div class="sheet-wrap">
     <a class="icon-btn" href="#r/${r.id}" aria-label="Zurück zum Rezept" style="left:max(14px, calc(50% - 246px))">${ICON_BACK}</a>
-    <div class="hero-pic">${photo(r, true)}</div>
+    <div class="hero-pic${r.import ? " voll" : ""}">${photo(r, true)}</div>
     <div class="sheet">
-      <div class="kicker">${l.name} · ${TYPEN[r.typ] || "Ohne Kategorie"}</div>
+      <div class="kicker">${kueche(r)} · ${TYPEN[r.typ] || "Ohne Kategorie"}</div>
       <h2>${r.name}</h2>
-      <p class="desc">${r.kurz}</p>
+      <p class="desc">${erg(r, "kurz", r.kurz)}</p>
+      ${r.import ? fotoQuelle(r.quelle) + ERG_LEGENDE : ""}
       <div class="cook-progress"><div class="bar"><i id="kbar"></i></div><span id="kcount"></span></div>
       <div class="cook-list">
         ${r.vorher ? `<div class="callout"><b>Vorher wissen:</b> ${r.vorher}</div>` : ""}
-        ${r.s.map(([, min], i) => `<div class="ktile" data-k="${i}" role="button" tabindex="0">
-            <div class="khead"><span class="knum">${i + 1}</span><span class="klabel">Schritt ${i + 1} von ${r.s.length}</span></div>
+        ${r.s.map(([, min], i) => `<div class="ktile${r.import ? " erg-step" : ""}" data-k="${i}" role="button" tabindex="0">
+            <div class="khead"><span class="knum">${i + 1}</span><span class="klabel">Schritt ${i + 1} von ${r.s.length}</span>${r.import ? `<span class="erg-tag">ergänzt</span>` : ""}</div>
             <p class="ktext">${stepText(i)}</p>
             ${stepBoosts(i)}
             ${min ? Timers.html(`${r.id}:${i}`, min, `${r.name} · Schritt ${i + 1}`) : ""}

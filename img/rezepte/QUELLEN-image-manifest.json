@@ -1,0 +1,608 @@
+{
+  "conversation": "https://chatgpt.com/c/6b0dd76a-7598-83eb-9acf-798f55b0189c",
+  "title": "App Konzept und Prompt",
+  "format": "WebP (lossless)",
+  "categories": [
+    "breakfast",
+    "mains",
+    "desserts",
+    "snacks",
+    "drinks",
+    "collections",
+    "ingredients"
+  ],
+  "images": [
+    {
+      "recipe_name": "Creamy Sesame Udon",
+      "category": "mains",
+      "path": "mains/creamy-sesame-udon.webp",
+      "source_url": "https://www.nissui.co.jp/recipe/02359.html",
+      "source_site": null,
+      "width": 1186,
+      "height": 789
+    },
+    {
+      "recipe_name": "Pistazien-Burrata-Pasta",
+      "category": "mains",
+      "path": "mains/pistachio-burrata-pasta.webp",
+      "source_url": "https://handmadev.com/p/lemon-zest-pistachio-pesto-pasta-with-creamy-burrata",
+      "source_site": null,
+      "width": 831,
+      "height": 789
+    },
+    {
+      "recipe_name": "Thai Panang Curry",
+      "category": "mains",
+      "path": "mains/thai-panang-curry.webp",
+      "source_url": "https://intelligentfoods.ae/products/thai-red-panang-chicken-curry-rice",
+      "source_site": null,
+      "width": 788,
+      "height": 789
+    },
+    {
+      "recipe_name": "Gochujang Butter Rice",
+      "category": "mains",
+      "path": "mains/gochujang-butter-rice.webp",
+      "source_url": "https://aiproductmanager.tistory.com/1638",
+      "source_site": null,
+      "width": 788,
+      "height": 789
+    },
+    {
+      "recipe_name": "Creamy Sesame Udon – Rezeptansicht",
+      "category": "mains",
+      "path": "mains/creamy-sesame-udon-detail.webp",
+      "source_url": "https://www.einfach-tasty.de/rezepte/genuss/rezept-asiatische-udon-nudelpfanne-erdnusssauce-chili-vegetarisch-schnelles-zr-93154778.html",
+      "source_site": null,
+      "width": 1406,
+      "height": 789
+    },
+    {
+      "recipe_name": "Lao Gan Ma Chili Crisp",
+      "category": "ingredients",
+      "path": "ingredients/lao-gan-ma-chili-crisp.webp",
+      "source_url": "https://www.zhicayfoods.com/products/laoganma-spicy-chili-crisp",
+      "source_site": null,
+      "width": 788,
+      "height": 789
+    },
+    {
+      "recipe_name": "Udon-Nudeln kochen",
+      "category": "ingredients",
+      "path": "ingredients/cooking-udon-noodles.webp",
+      "source_url": "https://www.okabemen.co.jp/lpc/lp-hiranobe-set",
+      "source_site": null,
+      "width": 1032,
+      "height": 641
+    },
+    {
+      "recipe_name": "Creamy Gochujang Noodles",
+      "category": "mains",
+      "path": "mains/creamy-gochujang-noodles.webp",
+      "source_url": "https://www.therandomrecipe.com/recipes/food/creamy-gochujang-pasta",
+      "source_site": null,
+      "width": 788,
+      "height": 789
+    },
+    {
+      "recipe_name": "Easy Butter Paneer",
+      "category": "mains",
+      "path": "mains/easy-butter-paneer.webp",
+      "source_url": "https://www.chefit.app/recipes/paneer-butter-masala-with-cumin-rice",
+      "source_site": null,
+      "width": 788,
+      "height": 789
+    },
+    {
+      "recipe_name": "Çılbır mit Knoblauchjoghurt und Chili-Butter",
+      "category": "breakfast",
+      "path": "breakfast/cilbir.webp",
+      "source_url": "https://www.knuspr.de/en-DE/chef/3031-c-lb-r-eggs-turkish-eggs-on-yogurt-spicy-breakfast",
+      "source_site": null,
+      "width": 788,
+      "height": 789
+    },
+    {
+      "recipe_name": "Smoky Chipotle Burrito Bowl",
+      "category": "mains",
+      "path": "mains/smoky-chipotle-burrito-bowl.webp",
+      "source_url": "https://www.snapcalorie.com/nutrition/es/chipotle_chicken_burrito_bowl_nutrition.html",
+      "source_site": null,
+      "width": 596,
+      "height": 597
+    },
+    {
+      "recipe_name": "Miso Butter Salmon Bowl",
+      "category": "mains",
+      "path": "mains/miso-butter-salmon-bowl.webp",
+      "source_url": "https://www.mob.co.uk/recipes/miso-butter-salmon-rice",
+      "source_site": null,
+      "width": 788,
+      "height": 789
+    },
+    {
+      "recipe_name": "Pistazien-Burrata-Pasta – zweites Motiv",
+      "category": "mains",
+      "path": "mains/pistachio-burrata-pasta-2.webp",
+      "source_url": "https://www.barrierfreecooking.com/pistachio-pesto-pasta-with-burrata/",
+      "source_site": null,
+      "width": 630,
+      "height": 789
+    },
+    {
+      "recipe_name": "Easy Dan Dan Noodles",
+      "category": "mains",
+      "path": "mains/easy-dan-dan-noodles.webp",
+      "source_url": "https://www.snapcalorie.com/recipes/dan_dan_mian_sichuan_spicy_noodles.html",
+      "source_site": null,
+      "width": 596,
+      "height": 597
+    },
+    {
+      "recipe_name": "Loaded Hummus Bowl",
+      "category": "mains",
+      "path": "mains/loaded-hummus-bowl.webp",
+      "source_url": "https://sevan.no/oppskrifter/hummus-bil-lahme",
+      "source_site": null,
+      "width": 788,
+      "height": 789
+    },
+    {
+      "recipe_name": "Korean Street Toast",
+      "category": "breakfast",
+      "path": "breakfast/korean-street-toast.webp",
+      "source_url": "https://www.lemon8-app.com/dzaacooking/7273367753099182594?region=id",
+      "source_site": null,
+      "width": 590,
+      "height": 789
+    },
+    {
+      "recipe_name": "Feta Shakshuka",
+      "category": "breakfast",
+      "path": "breakfast/feta-shakshuka.webp",
+      "source_url": "https://themodernproper.com/shakshuka",
+      "source_site": null,
+      "width": 524,
+      "height": 789
+    },
+    {
+      "recipe_name": "Matcha White Chocolate Oats",
+      "category": "breakfast",
+      "path": "breakfast/matcha-white-chocolate-oats.webp",
+      "source_url": null,
+      "source_site": null,
+      "width": 1228,
+      "height": 819
+    },
+    {
+      "recipe_name": "Labneh & Za’atar Breakfast",
+      "category": "breakfast",
+      "path": "breakfast/labneh-zaatar-breakfast.webp",
+      "source_url": "https://www.lebanesetaverna.com/tysons-galleria-mini-cafe",
+      "source_site": null,
+      "width": 658,
+      "height": 789
+    },
+    {
+      "recipe_name": "Pistachio French Toast",
+      "category": "breakfast",
+      "path": "breakfast/pistachio-french-toast.webp",
+      "source_url": "https://allthingsbutter.co.uk/blogs/recipes/pistachio-raspberry-brioche-french-toast",
+      "source_site": null,
+      "width": 630,
+      "height": 789
+    },
+    {
+      "recipe_name": "Masala Cheese Omelette",
+      "category": "breakfast",
+      "path": "breakfast/masala-cheese-omelette.webp",
+      "source_url": "https://recipesworld.co.uk/recipeDetail/73743",
+      "source_site": null,
+      "width": 764,
+      "height": 764
+    },
+    {
+      "recipe_name": "Rosé Tteokbokki",
+      "category": "mains",
+      "path": "mains/rose-tteokbokki.webp",
+      "source_url": "https://storymade1.com/entry/로제떡볶이-만드는-법-총정리-–-실패-없는-황금비율과-칼로리까지-한-번에",
+      "source_site": null,
+      "width": 1186,
+      "height": 789
+    },
+    {
+      "recipe_name": "Easy Khachapuri",
+      "category": "mains",
+      "path": "mains/easy-khachapuri.webp",
+      "source_url": "https://www.snapcalorie.com/nutrition/chachapuri_adjaruli_nutrition.html",
+      "source_site": null,
+      "width": 596,
+      "height": 596
+    },
+    {
+      "recipe_name": "Nasi Goreng mit Spiegelei",
+      "category": "mains",
+      "path": "mains/nasi-goreng.webp",
+      "source_url": "https://www.therandomrecipe.com/recipes/food/nasi-goreng",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Harissa Honey Halloumi",
+      "category": "mains",
+      "path": "mains/harissa-honey-halloumi.webp",
+      "source_url": "https://cookrisp.com/recipes/hot-honey-halloumi-couscous",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Easy Ají de Gallina",
+      "category": "mains",
+      "path": "mains/easy-aji-de-gallina.webp",
+      "source_url": "https://sombrerolatinfoods.ca/products/frozen-peruvian-yellow-pepper-aji-amarillo",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Mantı mit Paprikabutter",
+      "category": "mains",
+      "path": "mains/manti-with-paprika-butter.webp",
+      "source_url": "https://www.halalmealplan.com/recipes/turkish/manti-turkish-dumplings",
+      "source_site": null,
+      "width": 1058,
+      "height": 789
+    },
+    {
+      "recipe_name": "Creamy Peanut Chicken",
+      "category": "mains",
+      "path": "mains/creamy-peanut-chicken.webp",
+      "source_url": "https://lesbonnesrecettes.fr/recette/mafe-poulet-senegalais-recette-traditionnelle-savoureuse-et-facile-6388",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Chicken Adobo Rice Bowl",
+      "category": "mains",
+      "path": "mains/chicken-adobo-rice-bowl.webp",
+      "source_url": "https://mealpractice.com/recipes/adobo-chicken-with-garlic-fried-rice-4uEdpoj6Ng",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Scallion Oil Noodles",
+      "category": "mains",
+      "path": "mains/scallion-oil-noodles.webp",
+      "source_url": null,
+      "source_site": null,
+      "width": 654,
+      "height": 819
+    },
+    {
+      "recipe_name": "’Nduja Burrata Gnocchi",
+      "category": "mains",
+      "path": "mains/nduja-burrata-gnocchi.webp",
+      "source_url": "https://altacucina.co/recipes/gnocchi-di-patate-al-sugo-e-nduja-apranzodainonni",
+      "source_site": null,
+      "width": 550,
+      "height": 789
+    },
+    {
+      "recipe_name": "Matcha Tiramisu",
+      "category": "desserts",
+      "path": "desserts/matcha-tiramisu.webp",
+      "source_url": "https://oh-matchaa.com/blogs/notre-blog-matcha/tiramisu-matcha",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Easy Künefe",
+      "category": "desserts",
+      "path": "desserts/easy-kunefe.webp",
+      "source_url": "https://tatliya.com/",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Black Sesame Ice Cream",
+      "category": "desserts",
+      "path": "desserts/black-sesame-ice-cream.webp",
+      "source_url": "https://app.samsungfood.com/recipes/101588a0b4d99b1019c14b968159a361c1233772220",
+      "source_site": null,
+      "width": 638,
+      "height": 788
+    },
+    {
+      "recipe_name": "Dubai Chocolate Dessert Cup",
+      "category": "desserts",
+      "path": "desserts/dubai-chocolate-dessert-cup.webp",
+      "source_url": null,
+      "source_site": "srugim.co.il",
+      "width": 988,
+      "height": 789
+    },
+    {
+      "recipe_name": "Mango Shrikhand",
+      "category": "desserts",
+      "path": "desserts/mango-shrikhand.webp",
+      "source_url": "https://aamnative.com/blog/mango-shrikhand-amrakhand-recipe",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Miso Caramel Sundae",
+      "category": "desserts",
+      "path": "desserts/miso-caramel-sundae.webp",
+      "source_url": "https://www.ica.se/recept/vaniljglass-med-misokolasas-och-sesampuffar-724931/",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Mango Lassi",
+      "category": "drinks",
+      "path": "drinks/mango-lassi.webp",
+      "source_url": "https://flowcery.com/products/gokul-buffalo-full-cream-fresh-milk-pouch-500-ml-combo",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Coconut Matcha Latte",
+      "category": "drinks",
+      "path": "drinks/coconut-matcha-latte.webp",
+      "source_url": "https://www.talabat.com/uae/restaurant/745577/peets-coffee-mohammed-bin-zayed-city?aid=6484",
+      "source_site": null,
+      "width": 1054,
+      "height": 789
+    },
+    {
+      "recipe_name": "Tahini Date Shake",
+      "category": "drinks",
+      "path": "drinks/tahini-date-shake.webp",
+      "source_url": "https://shop.themediterraneandish.com/blogs/recipes/tahini-date-shake",
+      "source_site": null,
+      "width": 1186,
+      "height": 789
+    },
+    {
+      "recipe_name": "Thai Milk Tea",
+      "category": "drinks",
+      "path": "drinks/thai-milk-tea.webp",
+      "source_url": "https://www.paperandtea.de/blogs/journal/thai-tea-rezept",
+      "source_site": null,
+      "width": 1186,
+      "height": 789
+    },
+    {
+      "recipe_name": "Pistachio White Chocolate Shake",
+      "category": "drinks",
+      "path": "drinks/pistachio-white-chocolate-shake.webp",
+      "source_url": null,
+      "source_site": "cookidoo.es",
+      "width": 960,
+      "height": 789
+    },
+    {
+      "recipe_name": "Creamy Horchata",
+      "category": "drinks",
+      "path": "drinks/creamy-horchata.webp",
+      "source_url": null,
+      "source_site": null,
+      "width": 1230,
+      "height": 819
+    },
+    {
+      "recipe_name": "Frühstück",
+      "category": "collections",
+      "path": "collections/breakfast-collection.webp",
+      "source_url": "https://recipeomnibus.com/french-toast-recipe-ihop/",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Hauptgerichte",
+      "category": "collections",
+      "path": "collections/mains-collection.webp",
+      "source_url": null,
+      "source_site": "ubereats.com",
+      "width": 1412,
+      "height": 789
+    },
+    {
+      "recipe_name": "Desserts",
+      "category": "collections",
+      "path": "collections/desserts-collection.webp",
+      "source_url": "https://www.elle.bg/e/pistacho",
+      "source_site": null,
+      "width": 1196,
+      "height": 671
+    },
+    {
+      "recipe_name": "Drinks",
+      "category": "collections",
+      "path": "collections/drinks-collection.webp",
+      "source_url": "https://menuveo.es/restaurantes/tahiti-poke-co",
+      "source_site": null,
+      "width": 1418,
+      "height": 789
+    },
+    {
+      "recipe_name": "Misopaste",
+      "category": "ingredients",
+      "path": "ingredients/miso-paste.webp",
+      "source_url": "https://www.relaxedrecipes.com/product-page/white-miso-paste",
+      "source_site": null,
+      "width": 746,
+      "height": 746
+    },
+    {
+      "recipe_name": "Gochujang",
+      "category": "ingredients",
+      "path": "ingredients/gochujang.webp",
+      "source_url": "https://asianfoodsdaily.com/blog/what-is-gochujang-korean-fermented-chili-paste-explained/",
+      "source_site": null,
+      "width": 789,
+      "height": 790
+    },
+    {
+      "recipe_name": "Tahin",
+      "category": "ingredients",
+      "path": "ingredients/tahini.webp",
+      "source_url": "https://downshiftology.com/recipes/tahini/",
+      "source_site": null,
+      "width": 746,
+      "height": 746
+    },
+    {
+      "recipe_name": "Chili Crisp – Rezeptfoto",
+      "category": "ingredients",
+      "path": "ingredients/chili-crisp.webp",
+      "source_url": "https://www.mako.co.il/food-cooking_magazine/Article-6ac070ab9050991026.htm",
+      "source_site": null,
+      "width": 1406,
+      "height": 789
+    },
+    {
+      "recipe_name": "Miso Butter Mushroom Udon",
+      "category": "mains",
+      "path": "mains/miso-butter-mushroom-udon.webp",
+      "source_url": "https://eatpace.com/recipes/miso-butter-mushroom-udon",
+      "source_site": null,
+      "width": 1057,
+      "height": 789
+    },
+    {
+      "recipe_name": "Matcha Tiramisu – Bildbeispiel",
+      "category": "desserts",
+      "path": "desserts/matcha-tiramisu-2.webp",
+      "source_url": null,
+      "source_site": "soyrice.com",
+      "width": 1260,
+      "height": 789
+    },
+    {
+      "recipe_name": "Rosé Tteokbokki – Bildbeispiel",
+      "category": "mains",
+      "path": "mains/rose-tteokbokki-2.webp",
+      "source_url": "https://hqdavida.com.br/rose-tteokbokki-receita-coreana/",
+      "source_site": null,
+      "width": 1166,
+      "height": 771
+    },
+    {
+      "recipe_name": "Japanese Honey Butter Toast",
+      "category": "breakfast",
+      "path": "breakfast/japanese-honey-butter-toast.webp",
+      "source_url": "https://www.wikitree.co.kr/articles/1120645",
+      "source_site": null,
+      "width": 1088,
+      "height": 789
+    },
+    {
+      "recipe_name": "Chilaquiles Verdes",
+      "category": "breakfast",
+      "path": "breakfast/chilaquiles-verdes.webp",
+      "source_url": "https://cupofyum.com/recipes/chilaquiles-2",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Mango Coconut Rice Bowl",
+      "category": "breakfast",
+      "path": "breakfast/mango-coconut-rice-bowl.webp",
+      "source_url": "https://www.epicurious.com/recipes/food/views/microwave-coconut-sticky-rice-with-mango-teigen",
+      "source_site": null,
+      "width": 788,
+      "height": 790
+    },
+    {
+      "recipe_name": "Easy Khao Soi",
+      "category": "mains",
+      "path": "mains/easy-khao-soi.webp",
+      "source_url": "https://www.traveldeals.com/blogs/chiang-mai-food-guide-must-try-dishes",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Mango Sticky Rice",
+      "category": "desserts",
+      "path": "desserts/mango-sticky-rice.webp",
+      "source_url": "https://vinovoss.com/food-pairings/mango-sticky-rice/",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Pistachio Affogato",
+      "category": "desserts",
+      "path": "desserts/pistachio-affogato.webp",
+      "source_url": "https://www.pinterest.com/pin/mediterranean-affogato-with-pistachio-gelato-and-baklava-crumbs-in-2025--1125968723754250/",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Ashta Cream Bowl",
+      "category": "desserts",
+      "path": "desserts/ashta-cream-bowl.webp",
+      "source_url": "https://everylittlecrumb.com/ashta-cream/",
+      "source_site": null,
+      "width": 524,
+      "height": 789
+    },
+    {
+      "recipe_name": "No-Bake Tres Leches Cup",
+      "category": "desserts",
+      "path": "desserts/no-bake-tres-leches-cup.webp",
+      "source_url": null,
+      "source_site": "tastywithlara.com",
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Ube Coconut Pudding",
+      "category": "desserts",
+      "path": "desserts/ube-coconut-pudding.webp",
+      "source_url": "https://soyrice.com/14-ube-recipes/",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Vietnamese Iced Coffee",
+      "category": "drinks",
+      "path": "drinks/vietnamese-iced-coffee.webp",
+      "source_url": "https://www.vietcaphe.com.au/blogs/news/how-to-make-vietnamese-iced-coffee-at-home",
+      "source_site": null,
+      "width": 1186,
+      "height": 789
+    },
+    {
+      "recipe_name": "Ube Coconut Shake",
+      "category": "drinks",
+      "path": "drinks/ube-coconut-shake.webp",
+      "source_url": "https://www.lemon8-app.com/%40michentahsrecipes/7552292560903995917?region=us",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    }
+  ],
+  "notes": [
+    "Screenshots aus der vergrößerten Ansicht in Microsoft Edge. Die sichtbaren Rezeptnamen stammen aus dem Chat; die verlinkte Quellseite kann ein ähnlich dargestelltes Gericht beschreiben.",
+    "Bei einzelnen Aufnahmen ist der Mauszeiger oder seine blaue Hervorhebung sichtbar.",
+    "Quelllinks ohne verfügbaren oder eindeutig zuordenbaren Link sind als null eingetragen.",
+    "Die Kategorie snacks ist leer. Die Liste der Snacks wurde im überprüften Abschnitt als Text angezeigt.",
+    "Der Desktop liegt außerhalb des verfügbaren Schreibbereichs. Daher wird ein ZIP bereitgestellt."
+  ]
+}

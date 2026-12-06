@@ -11,6 +11,16 @@
   --jp: #c25b7a;
   --mx: #4f8a4a;
   --kr: #6a5aa8;
+  --tr: #9e3d2a;
+  --na: #2f8a84;
+  --af: #8c5a32;
+  --th: #3c8f5d;
+  --vn: #8f8a22;
+  --id: #c4602d;
+  --ph: #3a6fb5;
+  --cn: #a82d2d;
+  --ge: #7b4a6e;
+  --la: #5d7f2e;
   --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --script: "Courgette", "Brush Script MT", cursive;
   --r: 20px;
@@ -71,13 +81,13 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 
 /* Mahlzeit: Segment-Schalter */
 .seg {
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, auto);
   margin: 10px 16px 0; padding: 4px;
   background: color-mix(in srgb, var(--ink) 6%, transparent);
   border-radius: 14px;
 }
 .seg button {
-  height: 34px; border-radius: 10px;
+  height: 34px; padding: 0 6px; border-radius: 10px;
   font-size: 14px; font-weight: 600; color: var(--ink-soft);
   transition: background .2s, color .2s;
 }

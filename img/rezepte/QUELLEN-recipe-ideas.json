@@ -1,0 +1,918 @@
+{
+  "source_conversation": "https://chatgpt.com/c/6b0dd76a-7598-83eb-9acf-798f55b0189c",
+  "notes": [
+    "Rezeptideen aus dem Originalchat. Die Zeit- und Kalorienangaben sind Schätzungen. Mengen und Schritte sind nur dort im Originalchat ausgearbeitet, wo ausdrücklich angegeben. Die vorhandenen Rezeptdaten der App haben Vorrang. Ein leeres image_paths bedeutet, dass für diese Idee kein Bild im Paket zugeordnet ist."
+  ],
+  "recipes": [
+    {
+      "id": "cilbir",
+      "name": "Çılbır mit Chili-Butter",
+      "category": "breakfast",
+      "cuisine": "Türkei",
+      "time_note": "15 Min.",
+      "estimated_kcal": 750,
+      "description": "Eier auf cremigem Knoblauchjoghurt mit würziger Butter und Sauerteigbrot.",
+      "special_ingredients": "Pul Biber",
+      "store_hint": "EDEKA / REWE · Türkischer Supermarkt",
+      "image_paths": [
+        "breakfast/cilbir.webp"
+      ]
+    },
+    {
+      "id": "japanese-honey-butter-toast",
+      "name": "Japanese Honey Butter Toast",
+      "category": "breakfast",
+      "cuisine": "Japanisch inspiriert",
+      "time_note": "10 Min.",
+      "estimated_kcal": 700,
+      "description": "Dickes Milchbrot mit karamellisierter Honigbutter, Vanillecreme und Erdbeeren.",
+      "special_ingredients": "Shokupan",
+      "store_hint": "go Asia · EDEKA / REWE",
+      "image_paths": [
+        "breakfast/japanese-honey-butter-toast.webp"
+      ]
+    },
+    {
+      "id": "korean-street-toast",
+      "name": "Korean Street Toast",
+      "category": "breakfast",
+      "cuisine": "Südkorea",
+      "time_note": "15 Min.",
+      "estimated_kcal": 800,
+      "description": "Buttertoast mit Gemüseomelett, Käse und einer süßlich-würzigen Sauce.",
+      "special_ingredients": "Kewpie-Mayonnaise",
+      "store_hint": "EDEKA / REWE · go Asia",
+      "image_paths": [
+        "breakfast/korean-street-toast.webp"
+      ]
+    },
+    {
+      "id": "feta-shakshuka",
+      "name": "Feta Shakshuka",
+      "category": "breakfast",
+      "cuisine": "Nordafrikanisch inspiriert",
+      "time_note": "25 Min.",
+      "estimated_kcal": 850,
+      "description": "Eier in würziger Tomatensauce mit Feta, Olivenöl und Fladenbrot.",
+      "special_ingredients": "Harissa",
+      "store_hint": "EDEKA / REWE",
+      "image_paths": [
+        "breakfast/feta-shakshuka.webp"
+      ]
+    },
+    {
+      "id": "chilaquiles-verdes",
+      "name": "Chilaquiles Verdes",
+      "category": "breakfast",
+      "cuisine": "Mexiko",
+      "time_note": "15 Min.",
+      "estimated_kcal": 900,
+      "description": "Tortillachips mit grüner Salsa, Spiegelei, Avocado und cremigem Topping.",
+      "special_ingredients": "Salsa Verde",
+      "store_hint": "EDEKA / REWE · Internationaler Supermarkt",
+      "image_paths": [
+        "breakfast/chilaquiles-verdes.webp"
+      ]
+    },
+    {
+      "id": "matcha-white-chocolate-oats",
+      "name": "Matcha White Chocolate Oats",
+      "category": "breakfast",
+      "cuisine": "Japanisch inspiriert",
+      "time_note": "5 Min. + Kühlzeit",
+      "estimated_kcal": 750,
+      "description": "Overnight Oats mit Matcha, weißer Schokolade, Mandelmus und Himbeeren.",
+      "special_ingredients": "Matcha",
+      "store_hint": "Denns / BIO COMPANY · EDEKA / REWE",
+      "image_paths": [
+        "breakfast/matcha-white-chocolate-oats.webp"
+      ]
+    },
+    {
+      "id": "labneh-zaatar-breakfast",
+      "name": "Labneh & Za'atar Breakfast",
+      "category": "breakfast",
+      "cuisine": "Libanon",
+      "time_note": "10 Min.",
+      "estimated_kcal": 700,
+      "description": "Cremiger Labneh mit Olivenöl, Gewürzen, Oliven und warmem Fladenbrot.",
+      "special_ingredients": "Za'atar",
+      "store_hint": "Türkischer / Arabischer Supermarkt",
+      "image_paths": [
+        "breakfast/labneh-zaatar-breakfast.webp"
+      ]
+    },
+    {
+      "id": "mango-coconut-rice-bowl",
+      "name": "Mango Coconut Rice Bowl",
+      "category": "breakfast",
+      "cuisine": "Thailändisch inspiriert",
+      "time_note": "15 Min.",
+      "estimated_kcal": 800,
+      "description": "Warmer Reis mit Kokosmilch, Mango, Cashewkernen und Kokosflocken.",
+      "special_ingredients": "Kokoscreme",
+      "store_hint": "EDEKA / REWE · go Asia",
+      "image_paths": [
+        "breakfast/mango-coconut-rice-bowl.webp"
+      ]
+    },
+    {
+      "id": "pistachio-french-toast",
+      "name": "Pistachio French Toast",
+      "category": "breakfast",
+      "cuisine": "Französisch inspiriert",
+      "time_note": "15 Min.",
+      "estimated_kcal": 950,
+      "description": "In Butter gebratenes Brioche mit Pistaziencreme und frischen Beeren.",
+      "special_ingredients": "Pistaziencreme",
+      "store_hint": "EDEKA / REWE",
+      "image_paths": [
+        "breakfast/pistachio-french-toast.webp"
+      ]
+    },
+    {
+      "id": "masala-cheese-omelette",
+      "name": "Masala Cheese Omelette",
+      "category": "breakfast",
+      "cuisine": "Indisch inspiriert",
+      "time_note": "10 Min.",
+      "estimated_kcal": 750,
+      "description": "Würziges Käseomelett mit Koriander, Zwiebeln und Buttertoast.",
+      "special_ingredients": "Garam Masala",
+      "store_hint": "EDEKA / REWE",
+      "image_paths": [
+        "breakfast/masala-cheese-omelette.webp"
+      ]
+    },
+    {
+      "id": "miso-butter-mushroom-udon",
+      "name": "Miso Butter Mushroom Udon",
+      "category": "mains",
+      "cuisine": "Japanisch inspiriert",
+      "time_note": "15 Min.",
+      "estimated_kcal": 950,
+      "description": "Dicke Nudeln mit gebratenen Pilzen, Misobutter und cremiger Sauce.",
+      "special_ingredients": "Weiße Misopaste",
+      "store_hint": "go Asia · EDEKA / REWE",
+      "image_paths": [
+        "mains/miso-butter-mushroom-udon.webp"
+      ]
+    },
+    {
+      "id": "rose-tteokbokki",
+      "name": "Rosé Tteokbokki",
+      "category": "mains",
+      "cuisine": "Südkorea",
+      "time_note": "20 Min.",
+      "estimated_kcal": 1050,
+      "description": "Weiche Reiskuchen in einer cremigen, leicht scharfen Sauce mit Käse.",
+      "special_ingredients": "Tteok, Gochujang",
+      "store_hint": "go Asia · EDEKA / REWE",
+      "image_paths": [
+        "mains/rose-tteokbokki.webp",
+        "mains/rose-tteokbokki-2.webp"
+      ]
+    },
+    {
+      "id": "easy-khachapuri",
+      "name": "Easy Khachapuri",
+      "category": "mains",
+      "cuisine": "Georgisch inspiriert",
+      "time_note": "25 Min.",
+      "estimated_kcal": 1100,
+      "description": "Mit Käse, Ei und Butter gefülltes Brot aus fertigem Pizzateig.",
+      "special_ingredients": "Sulguni oder eine Käsemischung",
+      "store_hint": "EDEKA / REWE · Osteuropäischer Supermarkt",
+      "image_paths": [
+        "mains/easy-khachapuri.webp"
+      ]
+    },
+    {
+      "id": "nasi-goreng",
+      "name": "Nasi Goreng mit Spiegelei",
+      "category": "mains",
+      "cuisine": "Indonesien",
+      "time_note": "20 Min.",
+      "estimated_kcal": 950,
+      "description": "Würziger gebratener Reis mit Hähnchen, Ei und knusprigen Röstzwiebeln.",
+      "special_ingredients": "Kecap Manis",
+      "store_hint": "go Asia · EDEKA / REWE",
+      "image_paths": [
+        "mains/nasi-goreng.webp"
+      ]
+    },
+    {
+      "id": "harissa-honey-halloumi",
+      "name": "Harissa Honey Halloumi",
+      "category": "mains",
+      "cuisine": "Marokkanisch inspiriert",
+      "time_note": "20 Min.",
+      "estimated_kcal": 1000,
+      "description": "Süß-scharfer Halloumi mit Couscous, Granatapfel und Joghurtsauce.",
+      "special_ingredients": "Harissa",
+      "store_hint": "EDEKA / REWE · Arabischer Supermarkt",
+      "image_paths": [
+        "mains/harissa-honey-halloumi.webp"
+      ]
+    },
+    {
+      "id": "easy-aji-de-gallina",
+      "name": "Easy Ají de Gallina",
+      "category": "mains",
+      "cuisine": "Peruanisch inspiriert",
+      "time_note": "30 Min.",
+      "estimated_kcal": 1050,
+      "description": "Hähnchen in cremiger gelber Chilisauce mit Walnüssen und Reis.",
+      "special_ingredients": "Ají-Amarillo-Paste",
+      "store_hint": "Lateinamerikanischer Supermarkt · REWE",
+      "image_paths": [
+        "mains/easy-aji-de-gallina.webp"
+      ]
+    },
+    {
+      "id": "manti-with-paprika-butter",
+      "name": "Mantı mit Paprikabutter",
+      "category": "mains",
+      "cuisine": "Türkei",
+      "time_note": "15 Min.",
+      "estimated_kcal": 950,
+      "description": "Fertige türkische Teigtaschen mit Knoblauchjoghurt und Gewürzbutter.",
+      "special_ingredients": "Mantı, Sumach",
+      "store_hint": "Türkischer Supermarkt",
+      "image_paths": [
+        "mains/manti-with-paprika-butter.webp"
+      ]
+    },
+    {
+      "id": "creamy-peanut-chicken",
+      "name": "Creamy Peanut Chicken",
+      "category": "mains",
+      "cuisine": "Westafrikanisch inspiriert",
+      "time_note": "25 Min.",
+      "estimated_kcal": 1100,
+      "description": "Hähnchen in einer cremigen Erdnuss-Tomatensauce mit Reis.",
+      "special_ingredients": "Ungesüßtes Erdnussmus",
+      "store_hint": "EDEKA / REWE · Denns",
+      "image_paths": [
+        "mains/creamy-peanut-chicken.webp"
+      ]
+    },
+    {
+      "id": "chicken-adobo-rice-bowl",
+      "name": "Chicken Adobo Rice Bowl",
+      "category": "mains",
+      "cuisine": "Philippinisch inspiriert",
+      "time_note": "30 Min.",
+      "estimated_kcal": 900,
+      "description": "Würziges Hähnchen in einer Soja-Essig-Sauce mit Knoblauchreis.",
+      "special_ingredients": "Zuckerrohressig",
+      "store_hint": "go Asia · EDEKA / REWE",
+      "image_paths": [
+        "mains/chicken-adobo-rice-bowl.webp"
+      ]
+    },
+    {
+      "id": "scallion-oil-noodles",
+      "name": "Scallion Oil Noodles",
+      "category": "mains",
+      "cuisine": "Chinesisch inspiriert",
+      "time_note": "15 Min.",
+      "estimated_kcal": 850,
+      "description": "Nudeln mit aromatischem Frühlingszwiebelöl, Sojasauce und Spiegelei.",
+      "special_ingredients": "Dunkle Sojasauce",
+      "store_hint": "go Asia",
+      "image_paths": [
+        "mains/scallion-oil-noodles.webp"
+      ]
+    },
+    {
+      "id": "easy-khao-soi",
+      "name": "Easy Khao Soi",
+      "category": "mains",
+      "cuisine": "Nordthailändisch inspiriert",
+      "time_note": "25 Min.",
+      "estimated_kcal": 1100,
+      "description": "Cremige Kokos-Curry-Nudelsuppe mit Hähnchen und knusprigem Topping.",
+      "special_ingredients": "Rote Currypaste",
+      "store_hint": "go Asia · EDEKA / REWE",
+      "image_paths": [
+        "mains/easy-khao-soi.webp"
+      ]
+    },
+    {
+      "id": "nduja-burrata-gnocchi",
+      "name": "’Nduja Burrata Gnocchi",
+      "category": "mains",
+      "cuisine": "Italienisch inspiriert",
+      "time_note": "15 Min.",
+      "estimated_kcal": 1150,
+      "description": "Gnocchi mit scharfer kalabrischer Streichsalami, Tomatensauce und Burrata.",
+      "special_ingredients": "’Nduja",
+      "store_hint": "Gut sortierter EDEKA / REWE · Italienischer Feinkostladen",
+      "image_paths": [
+        "mains/nduja-burrata-gnocchi.webp"
+      ]
+    },
+    {
+      "id": "matcha-tiramisu",
+      "name": "Matcha Tiramisu",
+      "category": "desserts",
+      "cuisine": "Japanisch-italienische Fusion",
+      "time_note": "15 Min. + Kühlzeit",
+      "estimated_kcal": 650,
+      "description": "Löffelbiskuits mit Matcha und luftiger Mascarponecreme ohne rohes Ei.",
+      "special_ingredients": "Matcha",
+      "store_hint": "Denns / BIO COMPANY · EDEKA / REWE",
+      "image_paths": [
+        "desserts/matcha-tiramisu.webp",
+        "desserts/matcha-tiramisu-2.webp"
+      ]
+    },
+    {
+      "id": "mango-sticky-rice",
+      "name": "Mango Sticky Rice",
+      "category": "desserts",
+      "cuisine": "Thailand",
+      "time_note": "30 Min. + ggf. Einweichzeit",
+      "estimated_kcal": 650,
+      "description": "Süßer Klebreis mit Kokosmilch und frischer Mango.",
+      "special_ingredients": "Klebreis",
+      "store_hint": "go Asia · EDEKA / REWE",
+      "image_paths": [
+        "desserts/mango-sticky-rice.webp"
+      ]
+    },
+    {
+      "id": "easy-kunefe",
+      "name": "Easy Künefe",
+      "category": "desserts",
+      "cuisine": "Türkei",
+      "time_note": "20 Min.",
+      "estimated_kcal": 850,
+      "description": "Knusprige Teigfäden mit geschmolzenem Käse, Zuckersirup und Pistazien.",
+      "special_ingredients": "Kadayıf",
+      "store_hint": "Türkischer Supermarkt",
+      "image_paths": [
+        "desserts/easy-kunefe.webp"
+      ]
+    },
+    {
+      "id": "black-sesame-ice-cream",
+      "name": "Black Sesame Ice Cream",
+      "category": "desserts",
+      "cuisine": "Japanisch inspiriert",
+      "time_note": "5 Min.",
+      "estimated_kcal": 500,
+      "description": "Vanilleeis mit schwarzer Sesampaste, Honig und knusprigem Sesam.",
+      "special_ingredients": "Schwarze Sesampaste",
+      "store_hint": "go Asia · EDEKA / REWE",
+      "image_paths": [
+        "desserts/black-sesame-ice-cream.webp"
+      ]
+    },
+    {
+      "id": "dubai-chocolate-dessert-cup",
+      "name": "Dubai Chocolate Dessert Cup",
+      "category": "desserts",
+      "cuisine": "Dubai-inspiriert",
+      "time_note": "15 Min.",
+      "estimated_kcal": 850,
+      "description": "Geschichtete Schokoladencreme mit Pistazienmus und knusprigem Kadayıf.",
+      "special_ingredients": "Kadayıf, Tahin",
+      "store_hint": "Türkischer Supermarkt · EDEKA / REWE",
+      "image_paths": [
+        "desserts/dubai-chocolate-dessert-cup.webp"
+      ]
+    },
+    {
+      "id": "mango-shrikhand",
+      "name": "Mango Shrikhand",
+      "category": "desserts",
+      "cuisine": "Indien",
+      "time_note": "10 Min.",
+      "estimated_kcal": 550,
+      "description": "Cremiger Joghurt mit Mango, Kardamom, Safran und Pistazien.",
+      "special_ingredients": "Kardamom",
+      "store_hint": "EDEKA / REWE · Denns",
+      "image_paths": [
+        "desserts/mango-shrikhand.webp"
+      ]
+    },
+    {
+      "id": "ube-coconut-pudding",
+      "name": "Ube Coconut Pudding",
+      "category": "desserts",
+      "cuisine": "Philippinisch inspiriert",
+      "time_note": "15 Min. + Kühlzeit",
+      "estimated_kcal": 650,
+      "description": "Violetter Kokospudding mit süßlicher Ube und Kondensmilch.",
+      "special_ingredients": "Ube Halaya",
+      "store_hint": "go Asia",
+      "image_paths": [
+        "desserts/ube-coconut-pudding.webp"
+      ]
+    },
+    {
+      "id": "pistachio-affogato",
+      "name": "Pistachio Affogato",
+      "category": "desserts",
+      "cuisine": "Italienisch inspiriert",
+      "time_note": "5 Min.",
+      "estimated_kcal": 450,
+      "description": "Pistazieneis mit heißem Espresso, Pistaziencreme und gehackten Nüssen.",
+      "special_ingredients": "Pistazienmus",
+      "store_hint": "EDEKA / REWE",
+      "image_paths": [
+        "desserts/pistachio-affogato.webp"
+      ]
+    },
+    {
+      "id": "ashta-cream-bowl",
+      "name": "Ashta Cream Bowl",
+      "category": "desserts",
+      "cuisine": "Libanesisch inspiriert",
+      "time_note": "15 Min. + Kühlzeit",
+      "estimated_kcal": 600,
+      "description": "Milch-Sahne-Creme mit Orangenblütenwasser, Pistazien und Honig.",
+      "special_ingredients": "Orangenblütenwasser",
+      "store_hint": "Arabischer Supermarkt · REWE",
+      "image_paths": [
+        "desserts/ashta-cream-bowl.webp"
+      ]
+    },
+    {
+      "id": "no-bake-tres-leches-cup",
+      "name": "No-Bake Tres Leches Cup",
+      "category": "desserts",
+      "cuisine": "Lateinamerikanisch inspiriert",
+      "time_note": "10 Min. + Kühlzeit",
+      "estimated_kcal": 750,
+      "description": "Fertiger Biskuit mit drei Milchsorten, Schlagsahne und Zimt.",
+      "special_ingredients": "Gezuckerte Kondensmilch",
+      "store_hint": "EDEKA / REWE",
+      "image_paths": [
+        "desserts/no-bake-tres-leches-cup.webp"
+      ]
+    },
+    {
+      "id": "miso-caramel-sundae",
+      "name": "Miso Caramel Sundae",
+      "category": "desserts",
+      "cuisine": "Japanisch inspiriert",
+      "time_note": "10 Min.",
+      "estimated_kcal": 600,
+      "description": "Vanilleeis mit salzig-süßer Misokaramellsauce und gerösteten Nüssen.",
+      "special_ingredients": "Weiße Misopaste",
+      "store_hint": "go Asia · EDEKA / REWE",
+      "image_paths": [
+        "desserts/miso-caramel-sundae.webp"
+      ]
+    },
+    {
+      "id": "chili-crisp-avocado-toast",
+      "name": "Chili Crisp Avocado Toast",
+      "category": "snacks",
+      "cuisine": "Chinesisch inspiriert",
+      "time_note": "5 Min.",
+      "estimated_kcal": 550,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": []
+    },
+    {
+      "id": "peanut-butter-banana-quesadilla",
+      "name": "Peanut Butter Banana Quesadilla",
+      "category": "snacks",
+      "cuisine": "Mexikanisch inspiriert",
+      "time_note": "8 Min.",
+      "estimated_kcal": 650,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": []
+    },
+    {
+      "id": "miso-butter-edamame",
+      "name": "Miso Butter Edamame",
+      "category": "snacks",
+      "cuisine": "Japanisch inspiriert",
+      "time_note": "8 Min.",
+      "estimated_kcal": 400,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": []
+    },
+    {
+      "id": "zaatar-cheese-flatbread",
+      "name": "Za'atar Cheese Flatbread",
+      "category": "snacks",
+      "cuisine": "Libanesisch inspiriert",
+      "time_note": "10 Min.",
+      "estimated_kcal": 650,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": []
+    },
+    {
+      "id": "kimchi-grilled-cheese",
+      "name": "Kimchi Grilled Cheese",
+      "category": "snacks",
+      "cuisine": "Koreanisch inspiriert",
+      "time_note": "10 Min.",
+      "estimated_kcal": 750,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": []
+    },
+    {
+      "id": "tahin-honig-dattel-bites",
+      "name": "Tahin-Honig-Dattel-Bites",
+      "category": "snacks",
+      "cuisine": "Orientalisch inspiriert",
+      "time_note": "5 Min.",
+      "estimated_kcal": 450,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": []
+    },
+    {
+      "id": "pesto-burrata-toast",
+      "name": "Pesto Burrata Toast",
+      "category": "snacks",
+      "cuisine": "Italienisch inspiriert",
+      "time_note": "5 Min.",
+      "estimated_kcal": 750,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": []
+    },
+    {
+      "id": "gochujang-honey-cashews",
+      "name": "Gochujang Honey Cashews",
+      "category": "snacks",
+      "cuisine": "Koreanisch inspiriert",
+      "time_note": "10 Min.",
+      "estimated_kcal": 450,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": []
+    },
+    {
+      "id": "onigiri-mit-tuna-mayo",
+      "name": "Onigiri mit Tuna Mayo",
+      "category": "snacks",
+      "cuisine": "Japanisch",
+      "time_note": "10 Min. mit fertigem Reis",
+      "estimated_kcal": 500,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": []
+    },
+    {
+      "id": "halloumi-hot-honey-wrap",
+      "name": "Halloumi Hot Honey Wrap",
+      "category": "snacks",
+      "cuisine": "Mediterrane Fusion",
+      "time_note": "10 Min.",
+      "estimated_kcal": 800,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": []
+    },
+    {
+      "id": "mango-lassi",
+      "name": "Mango Lassi",
+      "category": "drinks",
+      "cuisine": "Indien",
+      "time_note": "5 Min.",
+      "estimated_kcal": 450,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": [
+        "drinks/mango-lassi.webp"
+      ]
+    },
+    {
+      "id": "coconut-matcha-latte",
+      "name": "Coconut Matcha Latte",
+      "category": "drinks",
+      "cuisine": "Japanisch inspiriert",
+      "time_note": "5 Min.",
+      "estimated_kcal": 350,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": [
+        "drinks/coconut-matcha-latte.webp"
+      ]
+    },
+    {
+      "id": "vietnamese-iced-coffee",
+      "name": "Vietnamese Iced Coffee",
+      "category": "drinks",
+      "cuisine": "Vietnam",
+      "time_note": "10 Min.",
+      "estimated_kcal": 300,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": [
+        "drinks/vietnamese-iced-coffee.webp"
+      ]
+    },
+    {
+      "id": "ube-coconut-shake",
+      "name": "Ube Coconut Shake",
+      "category": "drinks",
+      "cuisine": "Philippinisch inspiriert",
+      "time_note": "5 Min.",
+      "estimated_kcal": 650,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": [
+        "drinks/ube-coconut-shake.webp"
+      ]
+    },
+    {
+      "id": "tahini-date-shake",
+      "name": "Tahini Date Shake",
+      "category": "drinks",
+      "cuisine": "Orientalisch inspiriert",
+      "time_note": "5 Min.",
+      "estimated_kcal": 700,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": [
+        "drinks/tahini-date-shake.webp"
+      ]
+    },
+    {
+      "id": "thai-milk-tea",
+      "name": "Thai Milk Tea",
+      "category": "drinks",
+      "cuisine": "Thailand",
+      "time_note": "10 Min.",
+      "estimated_kcal": 350,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": [
+        "drinks/thai-milk-tea.webp"
+      ]
+    },
+    {
+      "id": "pistachio-white-chocolate-shake",
+      "name": "Pistachio White Chocolate Shake",
+      "category": "drinks",
+      "cuisine": "5 Min.",
+      "time_note": "850 kcal",
+      "estimated_kcal": 850,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": [
+        "drinks/pistachio-white-chocolate-shake.webp"
+      ]
+    },
+    {
+      "id": "creamy-horchata",
+      "name": "Creamy Horchata",
+      "category": "drinks",
+      "cuisine": "Mexikanisch inspiriert",
+      "time_note": "5 Min. mit Reisdrink",
+      "estimated_kcal": 400,
+      "description": null,
+      "special_ingredients": null,
+      "store_hint": null,
+      "image_paths": [
+        "drinks/creamy-horchata.webp"
+      ]
+    },
+    {
+      "id": "creamy-sesame-udon",
+      "name": "Creamy Sesame Udon",
+      "category": "mains",
+      "description": "Cremige, leicht scharfe Sesamnudeln mit Chili Crisp und Frühlingszwiebeln.",
+      "time_note": "20 Min.",
+      "estimated_kcal": 950,
+      "image_paths": [
+        "mains/creamy-sesame-udon.webp",
+        "mains/creamy-sesame-udon-detail.webp"
+      ]
+    },
+    {
+      "id": "pistachio-burrata-pasta",
+      "name": "Pistazien-Burrata-Pasta",
+      "category": "mains",
+      "description": "Pistazienpesto und cremige Burrata.",
+      "time_note": "20 Min.",
+      "estimated_kcal": 1050,
+      "image_paths": [
+        "mains/pistachio-burrata-pasta.webp",
+        "mains/pistachio-burrata-pasta-2.webp"
+      ]
+    },
+    {
+      "id": "thai-panang-curry",
+      "name": "Thai Panang Curry",
+      "category": "mains",
+      "description": null,
+      "time_note": null,
+      "estimated_kcal": null,
+      "image_paths": [
+        "mains/thai-panang-curry.webp"
+      ]
+    },
+    {
+      "id": "gochujang-butter-rice",
+      "name": "Gochujang Butter Rice",
+      "category": "mains",
+      "description": null,
+      "time_note": null,
+      "estimated_kcal": null,
+      "image_paths": [
+        "mains/gochujang-butter-rice.webp"
+      ]
+    },
+    {
+      "id": "creamy-gochujang-noodles",
+      "name": "Creamy Gochujang Noodles",
+      "category": "mains",
+      "description": "Cremige Nudeln mit fermentierter Chilipaste.",
+      "time_note": "20 Min.",
+      "estimated_kcal": null,
+      "image_paths": [
+        "mains/creamy-gochujang-noodles.webp"
+      ]
+    },
+    {
+      "id": "easy-butter-paneer",
+      "name": "Easy Butter Paneer",
+      "category": "mains",
+      "description": "Paneer in cremiger Tomaten-Gewürz-Sauce.",
+      "time_note": "25 Min.",
+      "estimated_kcal": null,
+      "image_paths": [
+        "mains/easy-butter-paneer.webp"
+      ]
+    },
+    {
+      "id": "smoky-chipotle-burrito-bowl",
+      "name": "Smoky Chipotle Burrito Bowl",
+      "category": "mains",
+      "description": "Reis, Avocado, Bohnen und Chipotle.",
+      "time_note": "25 Min.",
+      "estimated_kcal": null,
+      "image_paths": [
+        "mains/smoky-chipotle-burrito-bowl.webp"
+      ]
+    },
+    {
+      "id": "miso-butter-salmon-bowl",
+      "name": "Miso Butter Salmon Bowl",
+      "category": "mains",
+      "description": "Reis, Lachs, Misopaste und Sesambutter.",
+      "time_note": "25 Min.",
+      "estimated_kcal": null,
+      "image_paths": [
+        "mains/miso-butter-salmon-bowl.webp"
+      ]
+    },
+    {
+      "id": "easy-dan-dan-noodles",
+      "name": "Easy Dan Dan Noodles",
+      "category": "mains",
+      "description": "Sesampaste, Hackfleisch und Chiliöl.",
+      "time_note": "20 Min.",
+      "estimated_kcal": null,
+      "image_paths": [
+        "mains/easy-dan-dan-noodles.webp"
+      ]
+    },
+    {
+      "id": "loaded-hummus-bowl",
+      "name": "Loaded Hummus Bowl",
+      "category": "mains",
+      "description": null,
+      "time_note": null,
+      "estimated_kcal": null,
+      "image_paths": [
+        "mains/loaded-hummus-bowl.webp"
+      ]
+    }
+  ],
+  "collections": [
+    "Tokyo Nights",
+    "Seoul Street Food",
+    "Sunday in Italy",
+    "Bangkok Kitchen",
+    "Breakfast in Istanbul",
+    "Little Beirut",
+    "Sweet Escape",
+    "Lazy but Fancy"
+  ],
+  "additional_images": [
+    {
+      "recipe_name": "Lao Gan Ma Chili Crisp",
+      "category": "ingredients",
+      "path": "ingredients/lao-gan-ma-chili-crisp.webp",
+      "source_url": "https://www.zhicayfoods.com/products/laoganma-spicy-chili-crisp",
+      "source_site": null,
+      "width": 788,
+      "height": 789
+    },
+    {
+      "recipe_name": "Udon-Nudeln kochen",
+      "category": "ingredients",
+      "path": "ingredients/cooking-udon-noodles.webp",
+      "source_url": "https://www.okabemen.co.jp/lpc/lp-hiranobe-set",
+      "source_site": null,
+      "width": 1032,
+      "height": 641
+    },
+    {
+      "recipe_name": "Frühstück",
+      "category": "collections",
+      "path": "collections/breakfast-collection.webp",
+      "source_url": "https://recipeomnibus.com/french-toast-recipe-ihop/",
+      "source_site": null,
+      "width": 789,
+      "height": 789
+    },
+    {
+      "recipe_name": "Hauptgerichte",
+      "category": "collections",
+      "path": "collections/mains-collection.webp",
+      "source_url": null,
+      "source_site": "ubereats.com",
+      "width": 1412,
+      "height": 789
+    },
+    {
+      "recipe_name": "Desserts",
+      "category": "collections",
+      "path": "collections/desserts-collection.webp",
+      "source_url": "https://www.elle.bg/e/pistacho",
+      "source_site": null,
+      "width": 1196,
+      "height": 671
+    },
+    {
+      "recipe_name": "Drinks",
+      "category": "collections",
+      "path": "collections/drinks-collection.webp",
+      "source_url": "https://menuveo.es/restaurantes/tahiti-poke-co",
+      "source_site": null,
+      "width": 1418,
+      "height": 789
+    },
+    {
+      "recipe_name": "Misopaste",
+      "category": "ingredients",
+      "path": "ingredients/miso-paste.webp",
+      "source_url": "https://www.relaxedrecipes.com/product-page/white-miso-paste",
+      "source_site": null,
+      "width": 746,
+      "height": 746
+    },
+    {
+      "recipe_name": "Gochujang",
+      "category": "ingredients",
+      "path": "ingredients/gochujang.webp",
+      "source_url": "https://asianfoodsdaily.com/blog/what-is-gochujang-korean-fermented-chili-paste-explained/",
+      "source_site": null,
+      "width": 789,
+      "height": 790
+    },
+    {
+      "recipe_name": "Tahin",
+      "category": "ingredients",
+      "path": "ingredients/tahini.webp",
+      "source_url": "https://downshiftology.com/recipes/tahini/",
+      "source_site": null,
+      "width": 746,
+      "height": 746
+    },
+    {
+      "recipe_name": "Chili Crisp – Rezeptfoto",
+      "category": "ingredients",
+      "path": "ingredients/chili-crisp.webp",
+      "source_url": "https://www.mako.co.il/food-cooking_magazine/Article-6ac070ab9050991026.htm",
+      "source_site": null,
+      "width": 1406,
+      "height": 789
+    }
+  ]
+}

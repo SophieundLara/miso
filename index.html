@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Courgette&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=12">
-  <link rel="stylesheet" href="cook.css?v=12">
-  <link rel="stylesheet" href="extra.css?v=12">
-  <link rel="stylesheet" href="eigene.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="cook.css?v=13">
+  <link rel="stylesheet" href="extra.css?v=13">
+  <link rel="stylesheet" href="eigene.css?v=13">
 </head>
 <body>
   <!-- Filter für Ersatz-Zeichnungen (falls ein Foto mal nicht lädt) -->
@@ -50,13 +50,17 @@
         </svg>
       </a>
     </div>
+    <label class="suche" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" id="suche" placeholder="Gericht oder Zutat suchen" autocomplete="off" enterkeyhint="search" aria-label="Rezepte durchsuchen">
+    </label>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Länder"></nav>
     <div class="seg" id="filters" role="group" aria-label="Mahlzeit"></div>
   </header>
 
   <main>
     <section class="list" id="grid" aria-live="polite"></section>
-    <footer class="foot">Alle Mengen für 3 Portionen · Sortiment kann je nach Filiale abweichen<br>Fotos: Wikimedia Commons (freie CC-Lizenzen)</footer>
+    <footer class="foot">Alle Mengen für 3 Portionen · Sortiment kann je nach Filiale abweichen<br>Fotos: Wikimedia Commons (freie CC-Lizenzen) und mitgelieferte Bildsammlung – Quelle steht beim Rezept</footer>
   </main>
 
   <article class="detail" id="detail" hidden></article>
@@ -64,12 +68,12 @@
   <!-- Leiste unten mit laufenden Timern -->
   <div class="tbar" id="tbar" hidden></div>
 
-  <script src="art.js?v=12"></script>
-  <script src="recipes.js?v=12"></script>
-  <script src="import.js?v=12"></script>
-  <script src="booster.js?v=12"></script>
-  <script src="eigene.js?v=12"></script>
-  <script src="app.js?v=12"></script>
+  <script src="art.js?v=13"></script>
+  <script src="recipes.js?v=13"></script>
+  <script src="import.js?v=13"></script>
+  <script src="booster.js?v=13"></script>
+  <script src="eigene.js?v=13"></script>
+  <script src="app.js?v=13"></script>
   <script>
     // App fürs Handy speichern (Service Worker), damit sie auch offline startet
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });

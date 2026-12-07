@@ -194,6 +194,12 @@ $("#mode-btn").addEventListener("click", () => {
   window.scrollTo({ top: 0 });
 });
 
+$("#grid").addEventListener("click", (e) => {
+  if (!e.target.closest("#filter-weg")) return;
+  state.lands = []; state.typ = "alle";
+  saveFilter(); renderTabs(); renderGrid();
+});
+
 $("#filters").addEventListener("click", (e) => {
   const b = e.target.closest("[data-typ]");
   if (!b) return;
@@ -228,8 +234,27 @@ function karte(r) {
   </a>`;
 }
 
+/* Suche: alle Wörter müssen vorkommen (in Name, Beschreibung, Küche oder Zutaten).
+   Groß-/Kleinschreibung und Akzente egal ("cilbir" findet "Çılbır"). */
+const norm = (s) => String(s ?? "").replace(/<[^>]+>/g, " ").toLowerCase().replace(/ı/g, "i").replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "");
+let suche = "";
+function suchTreffer(r) {
+  const woerter = norm(suche).split(/\s+/).filter(Boolean);
+  if (!woerter.length) return 1;
+  const name = norm(r.name);
+  const rest = norm([r.kurz, r.kueche, landVon(r).name, TYPEN[r.typ], r.besonders, ...(r.z || []).map((z) => z[2])].join(" "));
+  if (!woerter.every((w) => name.includes(w) || rest.includes(w))) return 0;
+  return woerter.every((w) => name.includes(w)) ? 2 : 1; // Treffer im Namen zuerst
+}
+$("#suche").addEventListener("input", (e) => { suche = e.target.value; renderGrid(); });
+$("#suche").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
+
 function renderGrid() {
-  const passt = (r) => state.typ === "alle" || r.typ === state.typ;
+  const passt = (r) => (state.typ === "alle" || r.typ === state.typ) && suchTreffer(r) > 0;
+  const sortiert = (list) => (suche.trim() ? list.sort((a, b) => suchTreffer(b) - suchTreffer(a)) : list);
+  const leer = () => suche.trim()
+    ? `<p class="empty">Nichts gefunden für „${suche.replace(/[<>&"]/g, "")}“.${state.lands.length || state.typ !== "alle" ? `<br><button class="btn-link" id="filter-weg">In allen Ländern und Kategorien suchen</button>` : ""}</p>`
+    : `<p class="empty">Hier ist noch nichts – probier einen anderen Filter.</p>`;
   if (state.mode === "eigene") {
     // Erstes Feld: leere weiße Karte zum Anlegen, danach die eigenen Rezepte
     const neu = `<a class="card add-card" href="#neu">
@@ -241,13 +266,11 @@ function renderGrid() {
         <div class="meta"><span>&nbsp;</span></div>
       </div>
     </a>`;
-    $("#grid").innerHTML = neu + Eigene.liste().filter(passt).map(karte).join("");
+    $("#grid").innerHTML = (suche.trim() ? "" : neu) + (sortiert(Eigene.liste().filter(passt)).map(karte).join("") || (suche.trim() ? leer() : ""));
     return;
   }
-  const list = mischen(REZEPTE.filter((r) => (!state.lands.length || state.lands.includes(r.land)) && passt(r)));
-  $("#grid").innerHTML = list.length
-    ? list.map(karte).join("")
-    : `<p class="empty">Hier ist noch nichts – probier einen anderen Filter.</p>`;
+  const list = sortiert(mischen(REZEPTE.filter((r) => (!state.lands.length || state.lands.includes(r.land)) && passt(r))));
+  $("#grid").innerHTML = list.length ? list.map(karte).join("") : leer();
 }
 
 /* =================================================================

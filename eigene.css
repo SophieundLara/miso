@@ -143,15 +143,12 @@
 .ed-sub { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 
 /* ---------- Zutaten in Kochschritten abhaken ---------- */
-/* Kreis + Menge + Zutat sind zusammen antippbar, abgehakt wird wie in der Einkaufsliste durchgestrichen */
+/* Menge + Zutat sind antippbar (ohne Kreis – die farbige Hinterlegung reicht), abgehakt wird durchgestrichen */
 .zcheck { display: inline; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .zcheck input { position: absolute; opacity: 0; pointer-events: none; }
-.zcheck .bx { display: inline-grid; width: 20px; height: 20px; vertical-align: -4px; margin: 0 5px 0 1px; }
-.ztxt { transition: opacity .2s; }
+.zcheck .bx { display: none; }
+.ztxt { transition: opacity .2s; border-radius: 4px; }
 .zcheck input:checked ~ .ztxt { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .45; }
 .zcheck input:checked ~ .ztxt b { background: none; }
-.zcheck input:focus-visible + .bx { outline: 3px solid color-mix(in srgb, var(--c) 45%, transparent); outline-offset: 2px; }
-.zcheck .bx::after { width: 5px; height: 9px; border-width: 0 2px 2px 0; margin-top: -2px; }
-.zcheck input:checked + .bx, .ktile.done .zcheck .bx { background: var(--c); box-shadow: none; }
-.zcheck input:checked + .bx::after, .ktile.done .zcheck .bx::after { transform: rotate(45deg) scale(1); }
+.zcheck input:focus-visible ~ .ztxt { outline: 3px solid color-mix(in srgb, var(--c) 45%, transparent); outline-offset: 2px; }
 .ktile.done .zcheck { pointer-events: none; }

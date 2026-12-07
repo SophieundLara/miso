@@ -26,6 +26,17 @@ function fotoQuelle(q, klein = false) {
   return `<p class="foto-quelle${klein ? " klein" : ""}">📷 Foto: ${txt}</p>`;
 }
 const ERG_LEGENDE = `<p class="erg-legende"><span class="erg-dot"></span>Farbig markiert = von MISO ergänzt (Mengen, Schritte und fehlende Angaben). Alles andere stammt aus der Rezeptidee; kcal sind Schätzwerte.</p>`;
+// Rezepte mit Internetquelle: Mengen und Schritte stammen aus dem Rezept, nur Ergänzungen farbig
+const ERG_LEGENDE_REZEPT = `<p class="erg-legende"><span class="erg-dot"></span>Mengen und Schritte nach dem verlinkten Rezept (in eigenen Worten, auf 3 Portionen umgerechnet). Farbig markiert = von MISO ergänzt; kcal sind Schätzwerte.</p>`;
+const legende = (r) => (r.rezept ? ERG_LEGENDE_REZEPT : ERG_LEGENDE);
+function rezeptQuelle(r) {
+  if (!r.rezept) return "";
+  const [url, seite] = r.rezept;
+  return `<p class="foto-quelle rezept-quelle">📖 Rezept nach: <a href="${url}" target="_blank" rel="noopener">${seite} ↗</a></p>`;
+}
+// Ist dieser Teil von MISO ergänzt (→ farbig)?
+const ergZutat = (r, z) => (!r.import ? { m: false, n: false } : r.rezept ? { m: !!z[5], n: z[5] === 1 } : { m: true, n: !z[4] });
+const ergSchritt = (r, i) => !!r.import && (!r.rezept || !!r.ergS?.includes(i));
 
 // Filter: mehrere Länder gleichzeitig (leer = alle)
 const saved = store.get("miso-filter2", null);
@@ -351,7 +362,7 @@ function renderDetail(r, d) {
       ${r.links?.length ? `<p class="inspi-links">${r.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${ICON_LINK}${l.name}</a>`).join("")}</p>` : ""}
       <p class="desc">${erg(r, "kurz", r.kurz)}</p>
       ${r.geteilt ? `<p class="geteilt-hinweis">📩 Dieses Rezept wurde mit dir geteilt. Es ist jetzt auch unter „Meine Rezepte“ gespeichert.</p>` : ""}
-      ${r.import ? fotoQuelle(r.quelle) : ""}
+      ${r.import ? fotoQuelle(r.quelle) + rezeptQuelle(r) : ""}
       <div class="stats">
         <div class="stat"><b>${erg(r, "zeit", (r.zeit ?? "–") + " Min.")}</b><small>${r.zeitText || (r.aktiv < r.zeit ? `davon ${r.aktiv} aktiv` : "Zeit")}</small></div>
         <div class="stat"><b id="kcal"${r.erg?.includes("kcal") ? ' class="erg"' : ""}></b><small>kcal pro Portion${r.import ? " (geschätzt)" : ""}</small></div>
@@ -365,8 +376,8 @@ function renderDetail(r, d) {
         </div>
       </div>
       ${naehrHtml(r)}
-      ${r.import ? ERG_LEGENDE : ""}
-      ${r.vorher ? `<div class="callout"><b>Vorher wissen:</b> ${r.import ? `<span class="erg">${r.vorher}</span>` : r.vorher}</div>` : ""}
+      ${r.import ? legende(r) : ""}
+      ${r.vorher ? `<div class="callout"><b>Vorher wissen:</b> ${r.import && !r.rezept ? `<span class="erg">${r.vorher}</span>` : r.vorher}</div>` : ""}
       ${r.besonders || r.hinweis ? `<div class="idee">${r.besonders ? `<p><b>Besondere Zutat:</b> ${r.besonders}</p>` : ""}${r.hinweis ? `<p><b>Einkaufstipp:</b> ${r.hinweis}</p>` : ""}</div>` : ""}
       ${r.variante ? varianteHtml(r.variante) : ""}
 
@@ -380,7 +391,7 @@ function renderDetail(r, d) {
         ${Object.keys(r.neu).length ? `<p class="tip"><span class="star">✦</span> neue Zutat – kurz erklärt</p>` : ""}
       </section>
 
-      ${r.ger.length ? `<p class="gear-line"><b>Du brauchst:</b> ${r.import ? `<span class="erg">${r.ger.join(" · ")}</span>` : r.ger.join(" · ")}</p>` : ""}
+      ${r.ger.length ? `<p class="gear-line"><b>Du brauchst:</b> ${r.import && !r.rezept ? `<span class="erg">${r.ger.join(" · ")}</span>` : r.ger.join(" · ")}</p>` : ""}
       <a class="btn btn-cook" href="#k/${r.id}">Jetzt kochen <span aria-hidden="true">→</span></a>
       <button class="btn btn-ghost btn-teilen" id="teilen" type="button">${ICON_TEILEN} Rezept teilen</button>
       ${r.eigen ? `<a class="btn btn-ghost" href="#edit/${r.id}">Rezept bearbeiten</a>` : ""}
@@ -396,7 +407,7 @@ function renderDetail(r, d) {
     if (boosts.length) $("#boosts", d).innerHTML = boosts.map((b) => Boost.knopf(b, an.has(b.i))).join("");
 
     const groups = {};
-    r.z.forEach(([g, menge, name, fest, ausIdee], i) => (groups[g] ||= []).push({ ...Menge.zutat(menge, name, f, fest), orig: name, k: String(i), ergM: r.import, ergN: r.import && !ausIdee }));
+    r.z.forEach((z, i) => { const [g, menge, name, fest] = z, e = ergZutat(r, z); (groups[g] ||= []).push({ ...Menge.zutat(menge, name, f, fest), orig: name, k: String(i), ergM: e.m, ergN: e.n }); });
     boosts.filter((b) => an.has(b.i)).forEach((b) =>
       (groups[b.bereich] ||= []).push({ ...Menge.zutat(b.menge, b.zutat, f), orig: "", k: "b" + b.i, gold: true }));
 
@@ -537,12 +548,12 @@ function renderCook(r, d) {
       <div class="kicker">${kueche(r)} · ${TYPEN[r.typ] || "Ohne Kategorie"}</div>
       <h2>${r.name}</h2>
       <p class="desc">${erg(r, "kurz", r.kurz)}</p>
-      ${r.import ? fotoQuelle(r.quelle) + ERG_LEGENDE : ""}
+      ${r.import ? fotoQuelle(r.quelle) + rezeptQuelle(r) + legende(r) : ""}
       <div class="cook-progress"><div class="bar"><i id="kbar"></i></div><span id="kcount"></span></div>
       <div class="cook-list">
         ${r.vorher ? `<div class="callout"><b>Vorher wissen:</b> ${r.vorher}</div>` : ""}
-        ${r.s.map(([, min], i) => `<div class="ktile${r.import ? " erg-step" : ""}" data-k="${i}" role="button" tabindex="0">
-            <div class="khead"><span class="knum">${i + 1}</span><span class="klabel">Schritt ${i + 1} von ${r.s.length}</span>${r.import ? `<span class="erg-tag">ergänzt</span>` : ""}</div>
+        ${r.s.map(([, min], i) => `<div class="ktile${ergSchritt(r, i) ? " erg-step" : ""}" data-k="${i}" role="button" tabindex="0">
+            <div class="khead"><span class="knum">${i + 1}</span><span class="klabel">Schritt ${i + 1} von ${r.s.length}</span>${ergSchritt(r, i) ? `<span class="erg-tag">ergänzt</span>` : ""}</div>
             <p class="ktext">${stepText(i)}</p>
             ${stepBoosts(i)}
             ${min ? Timers.html(`${r.id}:${i}`, min, `${r.name} · Schritt ${i + 1}`) : ""}

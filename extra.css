@@ -234,3 +234,9 @@
 .btn-teilen:disabled { opacity: .6; }
 .geteilt-hinweis { background: color-mix(in srgb, var(--c, #2c6bd6) 12%, transparent); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin: 10px 0 14px; }
 .kurz-meldung { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink, #222); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; z-index: 1000; box-shadow: 0 6px 20px rgba(0,0,0,.2); max-width: 90vw; text-align: center; }
+
+/* Links unter dem Rezeptnamen */
+.inspi-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+.inspi-links a { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none; color: var(--c, #2c6bd6); background: color-mix(in srgb, var(--c, #2c6bd6) 12%, transparent); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inspi-links a:active { background: color-mix(in srgb, var(--c, #2c6bd6) 22%, transparent); }
+.ed-links { min-height: 0; }

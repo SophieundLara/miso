@@ -237,6 +237,24 @@ const Eigene = (() => {
   // Gespeicherte Rohdaten -> Rezept im selben Format wie die mitgelieferten
   // Eingetippter Text wird entschärft, damit er nie als HTML-Code wirkt
   const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  /* ---------- Links (z. B. woher die Inspiration kommt) ---------- */
+  // Findet Links auch in eingefügtem Text („Schau dir das an! https://vm.tiktok.com/…“)
+  function linksAus(text) {
+    const treffer = String(text || "").match(/(?:https?:\/\/|www\.)[^\s<>"']+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|de|at|ch|it|fr|net|org|be|eu|io|co|app|me)\/[^\s<>"']*/gi) || [];
+    const out = [];
+    for (let u of treffer) {
+      u = u.replace(/[.,;:!?)\]]+$/, "");
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      try { const url = new URL(u); if (/^https?:$/.test(url.protocol) && !out.includes(url.href)) out.push(url.href); } catch { /* kein gültiger Link */ }
+    }
+    return out.slice(0, 5);
+  }
+  const APPS = [[/tiktok/, "TikTok"], [/instagram|instagr\.am/, "Instagram"], [/youtube|youtu\.be/, "YouTube"], [/pinterest|pin\.it/, "Pinterest"], [/facebook|fb\.watch/, "Facebook"], [/chefkoch/, "Chefkoch"]];
+  function linkName(href) {
+    const host = new URL(href).hostname.replace(/^www\./, "");
+    return (APPS.find(([re]) => re.test(host)) || [null, host])[1];
+  }
+
   function alsRezept(e) {
     const basis = e.basis || 3;
     const grob = schaetzen(e.zutatenText, e.schritteText, basis);
@@ -245,6 +263,7 @@ const Eigene = (() => {
       naehr: { protein: e.protein ?? null, kh: e.kh ?? null, zucker: e.zucker ?? null, fett: e.fett ?? null },
       name: h(e.name || "Rezept ohne Namen"), kurz: h(e.kurz || ""), zeit: e.zeit ?? null, kcal: e.kcal ?? null,
       kcalCa: e.kcal == null ? grob.kcal : null,
+      links: linksAus((e.links || []).join(" ")).map((u) => ({ url: h(u), name: h(linkName(u)) })),
       basis, laeden: e.laeden || [], bild: typeof e.bild === "string" && e.bild.startsWith("data:image/") ? e.bild : null,
       z: grob.liste.map(([b, m, n]) => [b, h(m), h(n)]),
       s: schritte(e.schritteText).map(([t, min]) => (min ? [h(t), min] : [h(t)])),
@@ -318,6 +337,10 @@ const Eigene = (() => {
 
         <label class="ed-label" for="ed-kurz">Kurzbeschreibung</label>
         <input class="ed-field" id="ed-kurz" maxlength="140" placeholder="Ein Satz, worauf man sich freuen kann" value="${esc(roh.kurz)}">
+
+        <label class="ed-label" for="ed-links">Links <span class="ed-opt">optional</span></label>
+        <textarea class="ed-field ed-area ed-links" id="ed-links" rows="2" placeholder="z. B. das TikTok-Video, von dem die Idee kommt">${esc((roh.links || []).join("\n"))}</textarea>
+        <p class="ed-tip">Füge einen oder mehrere Links ein (einer pro Zeile). Sie stehen dann unter dem Namen und öffnen sich mit einem Tipp – TikTok- oder Instagram-Links direkt in der App.</p>
 
         <span class="ed-label" id="ed-typ-label">Kategorie</span>
         <div class="seg ed-seg" id="ed-typ" role="group" aria-labelledby="ed-typ-label">
@@ -413,6 +436,7 @@ const Eigene = (() => {
     const einsammeln = () => {
       roh.name = $d("#ed-name").value.trim();
       roh.kurz = $d("#ed-kurz").value.trim();
+      roh.links = linksAus($d("#ed-links").value);
       roh.zeit = zahlOder($d("#ed-zeit").value, 1, 600);
       roh.kcal = zahlOder($d("#ed-kcal").value, 0, 5000);
       roh.basis = zahlOder($d("#ed-basis").value, 1, 12) || 3;
@@ -456,7 +480,7 @@ const Eigene = (() => {
   /* ---------- Teilen per Link (z. B. WhatsApp) ----------
      Das ganze Rezept steckt gepackt im Link hinter „#teilen=“. Dieser Teil der Adresse
      wird nie an einen Server geschickt – das Rezept geht nur an die Person, die den Link bekommt. */
-  const FELDER = ["name", "kurz", "zeit", "kcal", "basis", "protein", "kh", "zucker", "fett", "zutatenText", "schritteText", "typ", "laeden", "bild"];
+  const FELDER = ["name", "kurz", "zeit", "kcal", "basis", "protein", "kh", "zucker", "fett", "zutatenText", "schritteText", "typ", "laeden", "links", "bild"];
   const b64 = (bytes) => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
   const unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
   const packen = async (text, packer) => new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(packer)).arrayBuffer());
@@ -503,6 +527,7 @@ const Eigene = (() => {
     const zahl = (v, max) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max ? v : null);
     for (const k of ["name", "kurz", "zutatenText", "schritteText", "typ"]) if (typeof roh[k] === "string") daten[k] = roh[k].slice(0, 20000);
     for (const [k, max] of [["zeit", 600], ["kcal", 5000], ["basis", 12], ["protein", 500], ["kh", 1000], ["zucker", 1000], ["fett", 500]]) { const v = zahl(roh[k], max); if (v != null) daten[k] = v; }
+    if (Array.isArray(roh.links)) daten.links = linksAus(roh.links.filter((x) => typeof x === "string").join(" "));
     if (Array.isArray(roh.laeden)) daten.laeden = roh.laeden.filter((x) => typeof x === "string" && x.length < 30).slice(0, 10);
     if (typeof roh.bild === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(roh.bild)) daten.bild = roh.bild;
     if (!daten.name && !daten.zutatenText && !daten.schritteText) throw new Error("leer");

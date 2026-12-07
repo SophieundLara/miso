@@ -308,6 +308,7 @@ function varianteHtml(v) {
 /* Rezept teilen (z. B. per WhatsApp): eigene Rezepte stecken komplett im Link,
    mitgelieferte Rezepte hat die andere Person ja schon – da reicht die Adresse. */
 const ICON_TEILEN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>`;
+const ICON_LINK = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>`;
 function kurzMeldung(text) {
   const m = document.createElement("div");
   m.className = "kurz-meldung";
@@ -347,6 +348,7 @@ function renderDetail(r, d) {
     <div class="sheet">
       <div class="kicker">${kueche(r)} · ${TYPEN[r.typ] || "Ohne Kategorie"}</div>
       <h2>${r.name}</h2>
+      ${r.links?.length ? `<p class="inspi-links">${r.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${ICON_LINK}${l.name}</a>`).join("")}</p>` : ""}
       <p class="desc">${erg(r, "kurz", r.kurz)}</p>
       ${r.geteilt ? `<p class="geteilt-hinweis">📩 Dieses Rezept wurde mit dir geteilt. Es ist jetzt auch unter „Meine Rezepte“ gespeichert.</p>` : ""}
       ${r.import ? fotoQuelle(r.quelle) : ""}

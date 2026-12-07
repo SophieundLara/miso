@@ -58,6 +58,15 @@ function ladenAusHinweis(h) {
   return out;
 }
 
+// Fotos zu einzelnen Zutaten (aus der Bildsammlung), angezeigt in der Einkaufsliste
+const ZUTAT_BILDER = {
+  Pistazienmus: {
+    foto: "img/rezepte/ingredients/pistachio-paste.webp",
+    quelle: ["https://superbutelki.pl/pl/p/Sloik-szklany-212-ml-na-miod-konfitury-dzem-przetwory-GRATIS/2243", "superbutelki.pl"],
+  },
+};
+const zutatBild = (name) => Object.entries(ZUTAT_BILDER).find(([k]) => name.includes(k))?.[1];
+
 const IMPORT_ART = {
   fruehstueck: { t: "plate", food: "#f1d27a", top: [] },
   gericht: { t: "plate", food: "#d9a066", top: [] },

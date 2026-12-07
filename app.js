@@ -367,10 +367,12 @@ function renderDetail(r, d) {
 
     const item = ({ menge, name, orig, k, gold, ergM, ergN }) => {
       const info = r.neu[orig];
+      const zb = orig && zutatBild(orig);
       return `<label class="check ${gold ? "gold-item" : ""}">
         <input type="checkbox" data-k="${k}"><span class="bx"></span>
         <span class="txt"><span class="name"><span class="amt${ergM ? " erg" : ""}">${menge}</span> ${ergN ? `<span class="erg">${name}</span>` : name}${info ? ' <span class="star" title="Neu für dich">✦</span>' : ""}${gold ? ' <span class="gold-tag">Booster</span>' : ""}</span>
-        ${info ? `<span class="note">${info}</span>` : ""}</span></label>`;
+        ${info ? `<span class="note">${info}</span>` : ""}
+        ${zb ? `<span class="zutat-bild"><img src="${zb.foto}" alt="${orig}" loading="lazy"><span class="note">So sieht es aus · Foto: <a href="${zb.quelle[0]}" target="_blank" rel="noopener">${zb.quelle[1]}</a></span></span>` : ""}</span></label>`;
     };
     $("#shoplist", d).innerHTML = Object.keys(groups).length
       ? Object.keys(BEREICHE).filter((g) => groups[g])

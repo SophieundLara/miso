@@ -3,9 +3,9 @@
    der die App auf dem Handy speichert, damit sie auch ohne Internet
    startet. Bei jeder Änderung an der App VERSION hochzählen.
    =================================================================== */
-const VERSION = "miso-v13";
+const VERSION = "miso-v14";
 // Gleiche Nummer wie in index.html (?v=…), damit alle Dateien zusammenpassen
-const V = "?v=13";
+const V = "?v=14";
 const DATEIEN = [
   "./", "index.html",
   ...["style.css", "cook.css", "extra.css", "eigene.css", "art.js", "recipes.js", "import.js", "booster.js", "eigene.js", "app.js"].map((f) => f + V),
@@ -20,6 +20,9 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== "miso-bilder").map((k) => caches.delete(k))))
+      // Eigene Rezeptfotos bei jeder neuen Version frisch laden (Dateinamen bleiben gleich, Inhalt kann sich ändern)
+      .then(() => caches.open("miso-bilder"))
+      .then((c) => c.keys().then((reqs) => Promise.all(reqs.filter((r) => r.url.includes("/img/rezepte/")).map((r) => c.delete(r)))))
       .then(() => self.clients.claim())
   );
 });

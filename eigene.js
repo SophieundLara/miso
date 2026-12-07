@@ -241,7 +241,7 @@ const Eigene = (() => {
     const basis = e.basis || 3;
     const grob = schaetzen(e.zutatenText, e.schritteText, basis);
     return {
-      id: e.id, eigen: true, entwurf: !!e.entwurf, land: "eigen", typ: e.typ || "",
+      id: e.id, eigen: true, geteilt: !!e.geteilt, entwurf: !!e.entwurf, land: "eigen", typ: e.typ || "",
       naehr: { protein: e.protein ?? null, kh: e.kh ?? null, zucker: e.zucker ?? null, fett: e.fett ?? null },
       name: h(e.name || "Rezept ohne Namen"), kurz: h(e.kurz || ""), zeit: e.zeit ?? null, kcal: e.kcal ?? null,
       kcalCa: e.kcal == null ? grob.kcal : null,
@@ -272,6 +272,7 @@ const Eigene = (() => {
       m.querySelector("h3").textContent = titel;
       m.querySelector("p").textContent = text || "";
       m.querySelector('[data-a="0"]').textContent = nein;
+      m.querySelector('[data-a="0"]').hidden = !nein;
       m.querySelector('[data-a="1"]').textContent = ja;
       const zu = (wert) => { m.remove(); document.removeEventListener("keydown", esc); fertig(wert); };
       const esc = (e) => { if (e.key === "Escape") zu(false); };
@@ -282,7 +283,7 @@ const Eigene = (() => {
       document.addEventListener("keydown", esc);
       document.body.append(m);
       setTimeout(() => m.classList.add("show"), 10);
-      m.querySelector('[data-a="0"]').focus();
+      m.querySelector(nein ? '[data-a="0"]' : '[data-a="1"]').focus();
     });
   }
 
@@ -452,5 +453,68 @@ const Eigene = (() => {
     });
   }
 
-  return { liste, get, renderEditor, fragen, schaetzen };
+  /* ---------- Teilen per Link (z. B. WhatsApp) ----------
+     Das ganze Rezept steckt gepackt im Link hinter „#teilen=“. Dieser Teil der Adresse
+     wird nie an einen Server geschickt – das Rezept geht nur an die Person, die den Link bekommt. */
+  const FELDER = ["name", "kurz", "zeit", "kcal", "basis", "protein", "kh", "zucker", "fett", "zutatenText", "schritteText", "typ", "laeden", "bild"];
+  const b64 = (bytes) => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+  const unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  const packen = async (text, packer) => new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(packer)).arrayBuffer());
+
+  // Foto für den Link stark verkleinern, damit der Link nicht zu lang wird
+  async function fotoFuerLink(dataUrl) {
+    const img = new Image();
+    img.src = dataUrl;
+    await img.decode();
+    for (const [max, q] of [[420, 0.6], [340, 0.5], [260, 0.45], [200, 0.4]]) {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const url = c.toDataURL("image/jpeg", q);
+      if (url.length <= 24000) return url;
+    }
+    return null;
+  }
+
+  async function teilenLink(id) {
+    const e = laden().find((x) => x.id === id);
+    if (!e) return null;
+    const daten = {};
+    for (const k of FELDER) if (e[k] != null && e[k] !== "") daten[k] = e[k];
+    if (daten.bild) daten.bild = await fotoFuerLink(daten.bild).catch(() => null);
+    if (!daten.bild) delete daten.bild;
+    const text = JSON.stringify(daten);
+    const code = typeof CompressionStream === "function"
+      ? "z" + b64(await packen(text, new CompressionStream("deflate-raw")))
+      : "j" + b64(new TextEncoder().encode(text));
+    return location.origin + location.pathname + "#teilen=" + code;
+  }
+
+  // Link öffnen: Rezept prüfen, unter „Meine Rezepte“ ablegen, ID zurückgeben
+  async function empfangen(code) {
+    const bytes = unb64(code.slice(1));
+    const text = code[0] === "z"
+      ? new TextDecoder().decode(await packen(bytes, new DecompressionStream("deflate-raw")))
+      : new TextDecoder().decode(bytes);
+    if (text.length > 400000) throw new Error("zu groß");
+    const roh = JSON.parse(text);
+    const daten = {};
+    const zahl = (v, max) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max ? v : null);
+    for (const k of ["name", "kurz", "zutatenText", "schritteText", "typ"]) if (typeof roh[k] === "string") daten[k] = roh[k].slice(0, 20000);
+    for (const [k, max] of [["zeit", 600], ["kcal", 5000], ["basis", 12], ["protein", 500], ["kh", 1000], ["zucker", 1000], ["fett", 500]]) { const v = zahl(roh[k], max); if (v != null) daten[k] = v; }
+    if (Array.isArray(roh.laeden)) daten.laeden = roh.laeden.filter((x) => typeof x === "string" && x.length < 30).slice(0, 10);
+    if (typeof roh.bild === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(roh.bild)) daten.bild = roh.bild;
+    if (!daten.name && !daten.zutatenText && !daten.schritteText) throw new Error("leer");
+    // Gleicher Link = gleiche ID: zweimal öffnen legt das Rezept nicht doppelt an
+    let hash = 0;
+    for (let i = 0; i < code.length; i++) hash = (hash * 31 + code.charCodeAt(i)) | 0;
+    const id = "g" + (hash >>> 0).toString(36);
+    if (!laden().some((x) => x.id === id)) {
+      if (!speichern({ ...daten, id, geteilt: true })) throw new Error("voll");
+    }
+    return id;
+  }
+
+  return { liste, get, renderEditor, fragen, schaetzen, teilenLink, empfangen };
 })();

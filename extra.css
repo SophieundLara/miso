@@ -228,3 +228,9 @@
 .zutat-bild img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; flex: none; }
 .zutat-bild .note { margin: 0; }
 .zutat-bild a { color: inherit; }
+
+/* Teilen */
+.btn-teilen { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-teilen:disabled { opacity: .6; }
+.geteilt-hinweis { background: color-mix(in srgb, var(--c, #2c6bd6) 12%, transparent); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin: 10px 0 14px; }
+.kurz-meldung { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink, #222); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; z-index: 1000; box-shadow: 0 6px 20px rgba(0,0,0,.2); max-width: 90vw; text-align: center; }

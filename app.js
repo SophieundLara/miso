@@ -305,6 +305,37 @@ function varianteHtml(v) {
   </div>`;
 }
 
+/* Rezept teilen (z. B. per WhatsApp): eigene Rezepte stecken komplett im Link,
+   mitgelieferte Rezepte hat die andere Person ja schon – da reicht die Adresse. */
+const ICON_TEILEN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>`;
+function kurzMeldung(text) {
+  const m = document.createElement("div");
+  m.className = "kurz-meldung";
+  m.textContent = text;
+  document.body.append(m);
+  setTimeout(() => m.remove(), 3000);
+}
+async function teilen(r) {
+  const knopf = $("#teilen");
+  if (knopf) knopf.disabled = true;
+  try {
+    const url = r.eigen ? await Eigene.teilenLink(r.id) : location.origin + location.pathname + "#r/" + r.id;
+    if (!url) return;
+    const name = r.name.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+    const text = `${name} – öffne das Rezept in MISO, dann kannst du Zutaten und Schritte abhaken:`;
+    if (navigator.share) {
+      try { await navigator.share({ title: name, text, url }); } catch (e) { if (e.name !== "AbortError") throw e; }
+    } else {
+      await navigator.clipboard.writeText(text + "\n" + url);
+      kurzMeldung("Link kopiert – füge ihn in WhatsApp ein.");
+    }
+  } catch {
+    kurzMeldung("Teilen hat nicht geklappt. Versuch es bitte noch einmal.");
+  } finally {
+    if (knopf) knopf.disabled = false;
+  }
+}
+
 function renderDetail(r, d) {
   const l = landVon(r);
   d.style.setProperty("--c", l.farbe);
@@ -317,6 +348,7 @@ function renderDetail(r, d) {
       <div class="kicker">${kueche(r)} · ${TYPEN[r.typ] || "Ohne Kategorie"}</div>
       <h2>${r.name}</h2>
       <p class="desc">${erg(r, "kurz", r.kurz)}</p>
+      ${r.geteilt ? `<p class="geteilt-hinweis">📩 Dieses Rezept wurde mit dir geteilt. Es ist jetzt auch unter „Meine Rezepte“ gespeichert.</p>` : ""}
       ${r.import ? fotoQuelle(r.quelle) : ""}
       <div class="stats">
         <div class="stat"><b>${erg(r, "zeit", (r.zeit ?? "–") + " Min.")}</b><small>${r.zeitText || (r.aktiv < r.zeit ? `davon ${r.aktiv} aktiv` : "Zeit")}</small></div>
@@ -348,6 +380,7 @@ function renderDetail(r, d) {
 
       ${r.ger.length ? `<p class="gear-line"><b>Du brauchst:</b> ${r.import ? `<span class="erg">${r.ger.join(" · ")}</span>` : r.ger.join(" · ")}</p>` : ""}
       <a class="btn btn-cook" href="#k/${r.id}">Jetzt kochen <span aria-hidden="true">→</span></a>
+      <button class="btn btn-ghost btn-teilen" id="teilen" type="button">${ICON_TEILEN} Rezept teilen</button>
       ${r.eigen ? `<a class="btn btn-ghost" href="#edit/${r.id}">Rezept bearbeiten</a>` : ""}
     </div>
   </div>`;
@@ -394,6 +427,7 @@ function renderDetail(r, d) {
     $("#count", d).textContent = `${got.length} von ${alle.length} im Korb`;
   };
 
+  $("#teilen", d).onclick = () => teilen(r);
   d.addEventListener("change", (e) => { if (e.target.closest("#shoplist")) update(); });
   d.addEventListener("click", (e) => {
     const p = e.target.closest("[data-p]");
@@ -923,6 +957,16 @@ document.addEventListener("visibilitychange", () => {
 let scrollPos = 0;
 function route() {
   $(".konfetti")?.remove();
+  // Geteilter Link: Rezept auspacken, speichern und öffnen
+  if (location.hash.startsWith("#teilen=")) {
+    Eigene.empfangen(location.hash.slice(8))
+      .then((id) => location.replace("#r/" + id))
+      .catch((e) => {
+        location.replace("#");
+        Eigene.fragen({ titel: "Rezept konnte nicht geöffnet werden", text: e.message === "voll" ? "Der Speicher ist voll. Lösche ein paar alte Rezepte und öffne den Link noch einmal." : "Der Link ist unvollständig. Bitte die Person, ihn dir noch einmal zu schicken.", ja: "OK", nein: "", gefahr: false });
+      });
+    return;
+  }
   const m = location.hash.match(/^#([rk])\/(.+)$/);
   const r = m && find(m[2]);
   const diary = location.hash === "#tagebuch";

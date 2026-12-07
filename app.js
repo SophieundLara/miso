@@ -961,11 +961,20 @@ function route() {
   $(".konfetti")?.remove();
   // Geteilter Link: Rezept auspacken, speichern und öffnen
   if (location.hash.startsWith("#teilen=")) {
-    Eigene.empfangen(location.hash.slice(8))
-      .then((id) => location.replace("#r/" + id))
+    const code = location.hash.slice(8);
+    Eigene.empfangen(code)
+      .then(({ id, fotoFehlt }) => {
+        location.replace("#r/" + id);
+        if (fotoFehlt) setTimeout(() => kurzMeldung("Das Rezept ist da – nur das Foto ist unterwegs verloren gegangen."), 400);
+      })
       .catch((e) => {
         location.replace("#");
-        Eigene.fragen({ titel: "Rezept konnte nicht geöffnet werden", text: e.message === "voll" ? "Der Speicher ist voll. Lösche ein paar alte Rezepte und öffne den Link noch einmal." : "Der Link ist unvollständig. Bitte die Person, ihn dir noch einmal zu schicken.", ja: "OK", nein: "", gefahr: false });
+        const TEXTE = {
+          voll: "Der Speicher ist voll. Lösche ein paar alte Rezepte und öffne den Link noch einmal.",
+          abgeschnitten: "Der Link ist beim Verschicken abgeschnitten worden. Bitte die Person, MISO neu zu öffnen und das Rezept noch einmal über „Rezept teilen“ zu schicken.",
+          alt: "Dieser Link stammt aus einer älteren MISO-Version, die dein Browser nicht lesen kann. Bitte die Person, MISO neu zu öffnen und das Rezept noch einmal über „Rezept teilen“ zu schicken.",
+        };
+        Eigene.fragen({ titel: "Rezept konnte nicht geöffnet werden", text: (TEXTE[e.art] || "Der Link ist unvollständig. Bitte die Person, ihn dir noch einmal zu schicken.") + ` (Fehler: ${e.art || e.name || "?"}, Linklänge ${code.length})`, ja: "OK", nein: "", gefahr: false });
       });
     return;
   }
